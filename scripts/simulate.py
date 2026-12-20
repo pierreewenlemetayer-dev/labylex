@@ -55,8 +55,10 @@ def check():
     b='CHESTARIMONUPLED'
     r=solve(b,trie(['CHAT','CHTA','CHAR','CHARE','CHACH','TARE','TARI']))
     assert r['CHAT']==(0,1,5,4) and 'CHTA' not in r and 'CHACH' not in r
-    assert 'CHARE' not in r # R to E is diagonal
-    assert 'CHAR' in r and 'TARE' not in r
+    assert r['CHARE']==(0,1,5,6,2) # R to E is vertical
+    assert 'CHAR' in r and 'TARE' in r and 'TARI' in r
+    assert not solve('AXXB',trie(['AB'])) # diagonal only
+    assert not solve('ABXX',trie(['ABA'])) # cannot reuse A
     assert solve('AAAA',trie(['AAAA','AAAAA']))=={'AAAA':(0,2,3,1)}
     # Independent exhaustive enumeration on tiny boards
     rng=random.Random(42)
