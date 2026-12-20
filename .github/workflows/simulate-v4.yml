@@ -1,0 +1,26 @@
+name: Simulations Labylex V4
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/simulate_v4.py
+      - .github/workflows/simulate-v4.yml
+permissions:
+  contents: write
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/simulate_v4.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulation-v4
+          path: simulation-v4.json
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add simulation-v4.json
+          git diff --cached --quiet || git commit -m "Résultats simulations V4"
+          git push
