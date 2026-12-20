@@ -1,0 +1,28 @@
+name: Audit lexical
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/audit-register.yml'
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Wiktionary
+        run: curl --fail --location --retry 3 https://kaikki.org/frwiktionary/raw-wiktextract-data.jsonl.gz -o wiktionary.gz
+      - run: python scripts/audit_register.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-register
+          path: audit-register*.json
+      - name: Save summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit-register-summary.json
+          git diff --cached --quiet || git commit -m "Résultats audit lexical"
+          git push
