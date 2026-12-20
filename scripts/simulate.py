@@ -36,7 +36,7 @@ def trie(words):
     return root
 def neighbors(n):
     return [[j for j in (i-n,i+n,i-1 if i%n else -1,i+1 if i%n<n-1 else -1) if 0<=j<n*n] for i in range(n*n)]
-def solve(board,root):
+def solve(board,root,used=None):
     n=int(len(board)**.5)
     assert n*n==len(board)
     adj=neighbors(n); found={}
@@ -44,7 +44,9 @@ def solve(board,root):
         child=node.get(board[i])
         if child is None: return
         mask|=1<<i; path=path+(i,)
-        if END in child: found.setdefault(child[END],path)
+        if END in child:
+            found.setdefault(child[END],path)
+            if used is not None: used.update(path)
         for j in adj[i]:
             if not mask>>j&1: dfs(j,child,mask,path)
     for i in range(len(board)): dfs(i,root,0,())
@@ -91,8 +93,7 @@ def main():
             rng=random.Random(20261220+n); rows=[]; examples=[]
             for _ in range(1000):
                 b=draw(n,method,SCRABBLE if method=='scrabble' else weights,rng)
-                t=time.perf_counter(); found=solve(b,root); ms=(time.perf_counter()-t)*1000
-                used={i for p in found.values() for i in p}
+                used=set(); t=time.perf_counter(); found=solve(b,root,used); ms=(time.perf_counter()-t)*1000
                 row={'words':len(found),'accessible':len(found.keys()&accessible),'mean_length':statistics.mean(map(len,found)) if found else 0,'longest':max(map(len,found),default=0),'long7':sum(len(w)>=7 for w in found),'unused_pct':100*(1-len(used)/len(b)),'max_score':sum(map(len,found)),'ms':ms,'distinct_lemmas':len(set().union(*(lemmas.get(w,{w}) for w in found)))}
                 rows.append(row);examples.append((b,row))
             examples.sort(key=lambda x:x[1]['accessible'])
