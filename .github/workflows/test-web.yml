@@ -1,0 +1,37 @@
+name: Vérification Labylex web
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - corpus-pedagogique
+      - main
+    paths:
+      - index.html
+      - styles.css
+      - js/**
+      - data/runtime/**
+      - data/implant-pool*.json
+      - tests/**
+      - package.json
+      - .github/workflows/test-web.yml
+permissions:
+  contents: read
+jobs:
+  test-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser.test.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: labylex-captures
+          path: /tmp/labylex-screens
+          if-no-files-found: warn
