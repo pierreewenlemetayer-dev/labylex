@@ -41,7 +41,7 @@ function illuminate(element,path=[]){
 }
 function homePreview(){
   // Same compact grid from session to session, with an original orthogonal LABYLEX path.
-  const path=[1,5,6,10,9,8,4],letters=[..."SOLNUARTEOISDEMN"];
+  const path=[0,1,2,6,10,14,15],letters=[..."LABTROYUSILNMDEX"];
   [..."LABYLEX"].forEach((letter,i)=>letters[path[i]]=letter);
   drawBoard($("home-board"),letters.join(""),4);
   illuminate($("home-board"),path);
@@ -218,6 +218,11 @@ $("confirm-finish").addEventListener("click",()=>{
 $("new-game").addEventListener("click",resetHome);
 $("copy-result").addEventListener("click",copyResult);
 $("about").addEventListener("click",()=>aboutDialog.showModal());
+aboutDialog.addEventListener("click",event=>{
+  if(event.target!==aboutDialog)return;
+  const {left,right,top,bottom}=aboutDialog.getBoundingClientRect();
+  if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)aboutDialog.close();
+});
 aboutDialog.addEventListener("close",focusInput);
 // Physical keyboard also works when a non-text element has focus.
 document.addEventListener("keydown",e=>{

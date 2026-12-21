@@ -41,6 +41,23 @@ async function found(page,word,expectedScore,expectedCount,virtual=false){
 }
 try{
   const page=await context.newPage();monitor(page);await ready(page);
+  const preview=await page.locator("#home-board .letter").allTextContents();
+  assert.equal(preview.join(""),"LABTROYUSILNMDEX");
+  const path=await page.locator("#home-board .cell").evaluateAll(cells=>cells.map((c,i)=>c.classList.contains("selected")?i:-1).filter(i=>i>=0));
+  assert.deepEqual(path,[0,1,2,6,10,14,15]);
+  assert.match(await page.locator("h1").evaluate(h=>getComputedStyle(h).fontFamily),/Fredoka/);
+  const about=page.locator("#about-dialog");
+  await page.locator("#about").click();
+  assert(await about.isVisible());
+  assert(!(await about.innerText()).includes("Corpus :"));
+  assert(!(await about.innerText()).includes("À la fin, touche"));
+  await about.locator("h2").click();
+  assert(await about.isVisible());
+  await page.mouse.click(10,10);
+  assert(!(await about.isVisible()));
+  await page.locator("#about").click();
+  await about.getByRole("button",{name:"Fermer"}).click();
+  assert(!(await about.isVisible()));
   await page.screenshot({path:"/tmp/labylex-screens/home-desktop.png"});
   const letters=await start(page,4);
   assert.equal(letters.length,16);
