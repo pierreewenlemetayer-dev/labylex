@@ -16,6 +16,11 @@ from collections import defaultdict, Counter
 from pathlib import Path
 
 VOWELS = 'AEIOU'
+IMPLANT_MIN_FORM_FREQ = 1.0
+# Manual review of the expanded pool: avoid ambiguous stand-alone displays.
+# These forms remain in the full playable dictionary.
+IMPLANT_EXCLUSIONS = {'CRISSE': 'registre vulgaire au Québec',
+                      'FACIALE': 'acception sexuelle possible hors contexte'}
 EXPAND = {'nom': {'NOM'}, 'adjectif': {'ADJ'}, 'verbe': {'VER', 'AUX'}}
 # The only two non-lemma Natures entries whose base is not itself in Natures.
 # Explicitly preserve their adjective relationship; never expand other POS.
@@ -121,7 +126,8 @@ def build(tsv, jpath, npath, out):
             # Validated Natures word, but the Lexique class does not align.
             # Keep as direct, do not propagate nor make eligible for implants.
             data[w]=[w,0,0,1,0]
-    pool={w for w,(l,f,fl,d,a) in data.items() if 5<=len(w)<=8 and f>=10 and not a}
+    candidates={w for w,(l,f,fl,d,a) in data.items() if 5<=len(w)<=8 and f>=IMPLANT_MIN_FORM_FREQ and not a}
+    pool=candidates-IMPLANT_EXCLUSIONS.keys()
     # Exactly preserve the well-tested v4 weighting method A.
     weights=Counter()
     for w,v in j['entries'].items():
@@ -141,11 +147,14 @@ def build(tsv, jpath, npath, out):
        'seed_class_mismatches':seed_misses,'inflected_seed_exceptions':exceptions,
        'direct_no_matched_analysis':sorted(w for w in direct if not matched[w]),
        'new_by_pos_overlapping':{g:len(v-direct) for g,v in expanded_by_pos.items()},
+       'implant_min_form_frequency':IMPLANT_MIN_FORM_FREQ,
+       'implant_candidates_before_manual_exclusions':len(candidates),
+       'implant_manual_exclusions':{w:IMPLANT_EXCLUSIONS[w] for w in sorted(candidates & IMPLANT_EXCLUSIONS.keys())},
        'implant_pool':len(pool),'implant_pool_direct':len(pool&direct),
        'implant_pool_added':len(pool-direct),
        'pool_by_length':dict(Counter(map(len,pool))),
        'frequency_comparison':{str(t):sum(5<=len(w)<=8 and f>=t and not a for w,(l,f,fl,d,a) in data.items()) for t in (1,2,5,10,20)},
-       'excluded_ambiguous_at_threshold':sum(5<=len(w)<=8 and data[w][1]>=10 for w in ambiguous_new),
+       'excluded_ambiguous_at_threshold':sum(5<=len(w)<=8 and data[w][1]>=IMPLANT_MIN_FORM_FREQ for w in ambiguous_new),
        'weights':dict(weights),
        'natures_missing_playable':sorted(w for w,cs in n if valid(w) and norm(w) not in words),
     }
@@ -166,7 +175,7 @@ def build(tsv, jpath, npath, out):
     (out/'implant-review.tsv').write_text('word\tlemma\tform_frequency\tlemma_frequency\tsource\n'+'\n'.join(
         '\t'.join(map(str,[w,*data[w][:3], 'Natures' if w in direct else 'inflection'])) for w in sorted(pool))+'\n',encoding='utf-8')
     (out/'ambiguous-review.tsv').write_text('word\tapproved_analyses\tall_analyses\n'+'\n'.join(
-        w+'\t'+repr(matched[w])+'\t'+repr(by_normal[w]) for w in sorted(ambiguous_new) if 5<=len(w)<=8 and data[w][1]>=10)+'\n',encoding='utf-8')
+        w+'\t'+repr(matched[w])+'\t'+repr(by_normal[w]) for w in sorted(ambiguous_new) if 5<=len(w)<=8 and data[w][1]>=IMPLANT_MIN_FORM_FREQ)+'\n',encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False,indent=2))
     return report
 

@@ -64,14 +64,20 @@
     "ADJ": 1237,
     "AUX": 65
   },
-  "implant_pool": 1218,
-  "implant_pool_direct": 764,
-  "implant_pool_added": 454,
+  "implant_min_form_frequency": 1.0,
+  "implant_candidates_before_manual_exclusions": 4306,
+  "implant_manual_exclusions": {
+    "CRISSE": "registre vulgaire au Québec",
+    "FACIALE": "acception sexuelle possible hors contexte"
+  },
+  "implant_pool": 4304,
+  "implant_pool_direct": 2516,
+  "implant_pool_added": 1788,
   "pool_by_length": {
-    "8": 256,
-    "7": 356,
-    "6": 337,
-    "5": 269
+    "6": 1059,
+    "8": 1305,
+    "5": 659,
+    "7": 1281
   },
   "frequency_comparison": {
     "1": 4306,
@@ -80,7 +86,7 @@
     "10": 1218,
     "20": 737
   },
-  "excluded_ambiguous_at_threshold": 151,
+  "excluded_ambiguous_at_threshold": 629,
   "weights": {
     "A": 5032351.568999367,
     "S": 6324865.443998992,
@@ -113,6 +119,6 @@
   "pedagogical_after_ambiguity_filter": 29002,
   "added_after_ambiguity_filter": 23440,
   "natures_git_blob": "e66b99f30cadf8db04b313a479d60678188702df",
-  "pool_distinct_lemmas": 843,
+  "pool_distinct_lemmas": 2764,
   "common_distinct_lemmas": 1665
 }
