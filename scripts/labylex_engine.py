@@ -23,7 +23,6 @@ VOWELS = "AEIOU"
 CONSONANTS = "BCDFGHJKLMNPQRSTVWXYZ"
 TARGET_PLANTS = {4: 3, 5: 4, 6: 5, 7: 5}
 MIN_COMMON_LEMMAS = {4: 10, 5: 16, 6: 20, 7: 24}
-COMMON_LEMMA_FREQUENCY = 10
 MIN_COMMON_LONG_LENGTH = 7
 MAX_UNUSED_FRACTION = 0.25
 WORD_ATTEMPTS = 60
@@ -103,21 +102,25 @@ def load_corpus(lexique_json: Path, data_dir: Path) -> Corpus:
         pedagogical = json.load(f)
     pool = tuple(json.loads((data_dir / "implant-pool.json").read_text()))
     exclusions = set(audit["implant_manual_exclusions"])
-    common = frozenset(w for w, v in pedagogical.items()
-                       if v[2] >= COMMON_LEMMA_FREQUENCY and w not in exclusions)
+    tense_exclusions = set(audit["implant_subjunctive_imperfect_exclusions"])
+    quality_exclusions = set(audit["quality_manual_exclusions"])
+    common = frozenset(w for w in pedagogical if w not in quality_exclusions)
     expected_pool = {w for w, v in pedagogical.items()
-                     if 5 <= len(w) <= 8 and v[1] >= audit["implant_min_form_frequency"] and not v[4]} - exclusions
+                     if 5 <= len(w) <= 8 and not v[4]} - exclusions - tense_exclusions
     if not (len(words) == audit["valid_words"]
             and len(pedagogical) == audit["pedagogical_after_ambiguity_filter"]
             and len(pool) == len(set(pool)) == audit["implant_pool"]
             and set(pool) == expected_pool
+            and audit["implant_min_form_frequency"] is None
+            and audit["quality_min_lemma_frequency"] is None
+            and len(common) == audit["eligible_common_forms"]
             and set(pool) <= pedagogical.keys() <= words
             and all(not v[4] for v in pedagogical.values())
             and set(audit["weights"]) == set(VOWELS + CONSONANTS)
             and all(v > 0 for v in audit["weights"].values())):
         raise ValueError("Corpus integrity failure")
     return Corpus(words, pedagogical, tuple(sorted(pool)), common,
-                  audit["weights"], make_trie(words), audit["sources"], frozenset(exclusions))
+                  audit["weights"], make_trie(words), audit["sources"], frozenset(exclusions | tense_exclusions))
 
 
 def path_word(letters: str, size: int, path: Sequence[int]) -> str | None:
@@ -138,6 +141,20 @@ def accepted_word(grid: Grid, path: Sequence[int], corpus: Corpus) -> str | None
     """All valid Lexique forms can be found, including non-pedagogical ones."""
     word = path_word(grid.letters, grid.size, path)
     return word if word in corpus.valid_words else None
+
+
+def register_submission(grid: Grid, path: Sequence[int], corpus: Corpus,
+                        found_words: set[str]) -> str | None:
+    """Credit each distinct playable spelling once, not each lemma once.
+
+    Return a newly found word for the caller to award its points; duplicate
+    paths to an already found spelling do not award points again.
+    """
+    word = accepted_word(grid, path, corpus)
+    if word is None or word in found_words:
+        return None
+    found_words.add(word)
+    return word
 
 
 def correction(grid: Grid, found_words: Iterable[str]) -> list[dict]:
@@ -267,6 +284,8 @@ def measure(grid: Grid, corpus: Corpus) -> GridQuality:
                                          corpus.pedagogical)
     if not {p.word for p in grid.plants} <= found.keys():
         raise ValueError("An implant is missing from the exhaustive solution")
+    # Historical field name "common" now means pedagogically selected,
+    # not a lexical frequency threshold.
     common = found.keys() & corpus.common
     lemmas = {corpus.pedagogical[w][0] for w in common}
     longest = max(map(len, common), default=0)

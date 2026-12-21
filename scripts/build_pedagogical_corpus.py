@@ -16,11 +16,15 @@ from collections import defaultdict, Counter
 from pathlib import Path
 
 VOWELS = 'AEIOU'
-IMPLANT_MIN_FORM_FREQ = 1.0
 # Manual review of the expanded pool: avoid ambiguous stand-alone displays.
 # These forms remain in the full playable dictionary.
 IMPLANT_EXCLUSIONS = {'CRISSE': 'registre vulgaire au Québec',
-                      'FACIALE': 'acception sexuelle possible hors contexte'}
+                      'FACIALE': 'acception sexuelle possible hors contexte',
+                      'CHOUTE': 'forme familière non retenue dans Natures'}
+# Extend the existing caution for CRISSE to its newly eligible verbal forms.
+RISK_LEMMAS = {'CRISSER'}
+# Lexique leaves the tense empty for these two attested forms of jouer.
+SUBJUNCTIVE_TAG_CORRECTIONS = {('jouasse','jouer'): 'sub:imp:1', ('jouasses','jouer'): 'sub:imp:2'}
 EXPAND = {'nom': {'NOM'}, 'adjectif': {'ADJ'}, 'verbe': {'VER', 'AUX'}}
 # The only two non-lemma Natures entries whose base is not itself in Natures.
 # Explicitly preserve their adjective relationship; never expand other POS.
@@ -64,11 +68,11 @@ def build(tsv, jpath, npath, out):
     n=json.JSONDecoder().raw_decode(npath.read_text(encoding='utf-8-sig').split('window.NATURES_DATA =',1)[1].lstrip())[0]
     with tsv.open(encoding='utf-8-sig',newline='') as f:
         rows=[(exact(r['1_Mot']), exact(r['4_Lemme']), r['5_Cgram'],
-               freq(r['10_FreqMot']), freq(r['11_FreqOrtho']), freq(r['12_FreqLemme']))
+               freq(r['10_FreqMot']), freq(r['11_FreqOrtho']), freq(r['12_FreqLemme']), r['9_InfoVER'])
               for r in csv.DictReader(f,delimiter='\t')]
     # Verify both representations give exactly the same playable dictionary.
     words={norm(w) for w in set(j['entries'])|set(j['excluded']) if valid(w)}
-    from_tsv={norm(w) for w,l,g,f,fo,fl in rows if valid(w)}
+    from_tsv={norm(w) for w,l,g,f,fo,fl,tags in rows if valid(w)}
     assert words == from_tsv, (len(words-from_tsv),len(from_tsv-words))
     index=defaultdict(list)
     by_normal=defaultdict(list)
@@ -96,7 +100,7 @@ def build(tsv, jpath, npath, out):
     matched=defaultdict(list)
     expanded_by_pos=defaultdict(set)
     for r in rows:
-        w,l,g,f,fo,fl=r
+        w,l,g,f,fo,fl,tags=r
         if not valid(w): continue
         v=norm(w)
         if (l,g) in anchors:
@@ -112,9 +116,8 @@ def build(tsv, jpath, npath, out):
         if any((l,g) not in anchors and g not in approved_exact.get(x,set())
                for x,l,g,*_ in by_normal[w]):
             ambiguous_new.add(w)
-    # Use lexical analysis frequency rather than lemma frequency for implants.
-    # Multiple phonological analyses can refer to the same spelling and POS.
-    # max, rather than sum, avoids double counting and is conservative.
+    # Retain frequencies only as reference metadata, not a selection filter.
+    # Choose one attested canonical lemma per normalized form.
     data={}
     for w in sorted(pedagogical):
         rs=matched[w]
@@ -126,8 +129,26 @@ def build(tsv, jpath, npath, out):
             # Validated Natures word, but the Lexique class does not align.
             # Keep as direct, do not propagate nor make eligible for implants.
             data[w]=[w,0,0,1,0]
-    candidates={w for w,(l,f,fl,d,a) in data.items() if 5<=len(w)<=8 and f>=IMPLANT_MIN_FORM_FREQ and not a}
-    pool=candidates-IMPLANT_EXCLUSIONS.keys()
+    candidates={w for w,(l,f,fl,d,a) in data.items() if 5<=len(w)<=8 and not a}
+    # Exclude an imperfect subjunctive only if EVERY approved analysis of
+    # the normalized spelling belongs exclusively to this verbal tense.
+    # A homograph in another authorized tense or grammatical category
+    # remains eligible (e.g. FINIT = finit / finît).
+    def subjunctive_imperfect_only(analyses):
+        return bool(analyses) and all(
+            g in {'VER','AUX'} and bool(tokens := [x for x in tags.split(',') if x])
+            and all(x.startswith('sub:imp:') for x in tokens)
+            for _,_,g,_,_,_,tags in analyses)
+    def corrected_tags(row):
+        w,l,g,f,fo,fl,tags=row
+        if g=='VER' and not tags and (w,l) in SUBJUNCTIVE_TAG_CORRECTIONS:
+            tags=SUBJUNCTIVE_TAG_CORRECTIONS[w,l]
+        return w,l,g,f,fo,fl,tags
+    subjunctive_exclusions={w for w in candidates if subjunctive_imperfect_only(
+        [corrected_tags(row) for row in matched[w]])}
+    manual_exclusions={w:IMPLANT_EXCLUSIONS.get(w,'famille déjà signalée : registre vulgaire au Québec')
+                       for w,v in data.items() if not v[4] and (w in IMPLANT_EXCLUSIONS or v[0] in RISK_LEMMAS)}
+    pool=candidates-manual_exclusions.keys()-subjunctive_exclusions
     # Exactly preserve the well-tested v4 weighting method A.
     weights=Counter()
     for w,v in j['entries'].items():
@@ -136,9 +157,10 @@ def build(tsv, jpath, npath, out):
         if f>0:
             for c in norm(w): weights[c]+=f
     # Auditable snapshot, with a preferred approved lexical lemma per form.
-    # Use all common forms in metric only when they descend from Natures,
-    # and exclude ambiguous additions from the metric as well as implantation.
-    common={w for w,(l,f,fl,d,a) in data.items() if fl>=10 and not a}
+    # Every form in the pedagogical selection contributes to diversity,
+    # regardless of frequency, except the previously flagged risk spellings.
+    # The tense exclusion applies to implantation only.
+    common={w for w,(l,f,fl,d,a) in data.items() if not a and w not in manual_exclusions}
     report={
        'sources':{'lexique_tsv_sha256':digest(tsv),'lexique_json_sha256':digest(jpath),'natures_sha256':digest(npath)},
        'source_rows':len(rows),'natures_entries':len(n),'valid_words':len(words),'initial_natures':len(direct),
@@ -147,14 +169,17 @@ def build(tsv, jpath, npath, out):
        'seed_class_mismatches':seed_misses,'inflected_seed_exceptions':exceptions,
        'direct_no_matched_analysis':sorted(w for w in direct if not matched[w]),
        'new_by_pos_overlapping':{g:len(v-direct) for g,v in expanded_by_pos.items()},
-       'implant_min_form_frequency':IMPLANT_MIN_FORM_FREQ,
+       'implant_min_form_frequency':None,
+       'quality_min_lemma_frequency':None,
        'implant_candidates_before_manual_exclusions':len(candidates),
-       'implant_manual_exclusions':{w:IMPLANT_EXCLUSIONS[w] for w in sorted(candidates & IMPLANT_EXCLUSIONS.keys())},
+       'implant_subjunctive_imperfect_exclusions':sorted(subjunctive_exclusions),
+       'implant_manual_exclusions':{w:manual_exclusions[w] for w in sorted(candidates & manual_exclusions.keys())},
+       'quality_manual_exclusions':{w:manual_exclusions[w] for w in sorted(manual_exclusions)},
        'implant_pool':len(pool),'implant_pool_direct':len(pool&direct),
        'implant_pool_added':len(pool-direct),
        'pool_by_length':dict(Counter(map(len,pool))),
        'frequency_comparison':{str(t):sum(5<=len(w)<=8 and f>=t and not a for w,(l,f,fl,d,a) in data.items()) for t in (1,2,5,10,20)},
-       'excluded_ambiguous_at_threshold':sum(5<=len(w)<=8 and data[w][1]>=IMPLANT_MIN_FORM_FREQ for w in ambiguous_new),
+       'excluded_ambiguous_by_length':sum(5<=len(w)<=8 for w in ambiguous_new),
        'weights':dict(weights),
        'natures_missing_playable':sorted(w for w,cs in n if valid(w) and norm(w) not in words),
     }
@@ -175,7 +200,7 @@ def build(tsv, jpath, npath, out):
     (out/'implant-review.tsv').write_text('word\tlemma\tform_frequency\tlemma_frequency\tsource\n'+'\n'.join(
         '\t'.join(map(str,[w,*data[w][:3], 'Natures' if w in direct else 'inflection'])) for w in sorted(pool))+'\n',encoding='utf-8')
     (out/'ambiguous-review.tsv').write_text('word\tapproved_analyses\tall_analyses\n'+'\n'.join(
-        w+'\t'+repr(matched[w])+'\t'+repr(by_normal[w]) for w in sorted(ambiguous_new) if 5<=len(w)<=8 and data[w][1]>=IMPLANT_MIN_FORM_FREQ)+'\n',encoding='utf-8')
+        w+'\t'+repr(matched[w])+'\t'+repr(by_normal[w]) for w in sorted(ambiguous_new) if 5<=len(w)<=8)+'\n',encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False,indent=2))
     return report
 

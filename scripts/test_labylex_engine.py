@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import Counter
 from labylex_engine import (
     Corpus, Grid, Plant, TARGET_PLANTS, accepted_word, correction, generate_playable,
-    load_corpus, make_candidate, make_trie, measure, path_word, solve, validate_implants
+    load_corpus, make_candidate, make_trie, measure, path_word, solve, validate_implants, register_submission
 )
 
 
@@ -69,6 +69,18 @@ class EngineTest(unittest.TestCase):
         validate_implants(grid, corpus)
         self.assertEqual(accepted_word(grid,(0,1,2,3,7),corpus),'AAAAA')
         self.assertEqual(correction(grid,['AAAAA'])[0]['path'],[15,14,13,12,8])
+
+    def test_distinct_inflections_score_separately(self):
+        grid = Grid(4,"CHANARETXXXXXXXX",(Plant("CHANTER","CHANTER",(0,1,2,3,7,6,5)),))
+        corpus = fixture({"CHANT","CHANTER","CHANTERA"},{"CHANTER"})
+        found=set()
+        path=(0,1,2,3,7,6,5,4)
+        for n,w in [(5,"CHANT"),(7,"CHANTER"),(8,"CHANTERA")]:
+            self.assertEqual(register_submission(grid,path[:n],corpus,found),w)
+        self.assertEqual(found,{"CHANT","CHANTER","CHANTERA"})
+        self.assertIsNone(register_submission(grid,path[:7],corpus,found))
+        self.assertEqual(len(correction(grid,found)),1)
+        self.assertTrue(correction(grid,found)[0]["found"])
 
     def test_insufficient_quality_never_silently_accepted(self):
         corpus = fixture({'AAAAA'}, {'AAAAA'})
