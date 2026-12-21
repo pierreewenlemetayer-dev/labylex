@@ -1,6 +1,6 @@
 # Labylex — essai d'un mot de quatre lettres
 
-Expérience non adoptée dans le moteur par défaut. Les grilles 4×4 et 5×5 sont les seules concernées, au maximum un implant de quatre lettres par grille. Le corpus de réponse, les seuils qualitatifs, les pondérations de lettres et les objectifs 3/4 implants ne changent pas.
+Expérience historique ayant conduit à l'adoption de la stratégie fallback. Les grilles 4×4 et 5×5 sont les seules concernées, au maximum un implant de quatre lettres par grille. Le corpus de réponse, les seuils qualitatifs, les pondérations de lettres et les objectifs 3/4 implants ne changent pas.
 
 ## Corpus
 `implant-pool-four.json` contient 444 formes de quatre lettres issues du corpus pédagogique validé, sans filtre de fréquence. La procédure de constitution, les exclusions de registre déjà documentées et l'exclusion du subjonctif imparfait exclusif sont les mêmes que pour les mots de 5 à 8 lettres. Les 10 770 formes longues sont inchangées.
@@ -32,4 +32,4 @@ python scripts/experiment_short_implants.py lexique.json experiments/short/impla
 
 26 001 chemins vérifiés ; aucune erreur de géométrie, de mot ou de correction. La contrainte d'un seul mot court par grille est testée, ainsi que l'interdiction sur les grands formats. Le moteur par défaut a produit 100 grilles exactement identiques à la version précédente avec les mêmes graines.
 
-La stratégie fallback est recommandée : meilleure proportion de grilles réunissant tous les critères et le nombre cible d'implants. Parmi ces grilles, le mot court est utilisé dans 82/143 pour le 4×4 et 38/138 pour le 5×5. Le nombre cible obligatoire et l'activation en production restent soumis à validation. Aucun changement de la branche principale ni de l'interface.
+La stratégie fallback est recommandée : meilleure proportion de grilles réunissant tous les critères et le nombre cible d'implants. Parmi ces grilles, le mot court est utilisé dans 82/143 pour le 4×4 et 38/138 pour le 5×5. Le nombre cible obligatoire et l'activation de fallback dans le moteur de référence ont ensuite été validés : voir data/README-engine.md et verification-playable-grids.json. Aucun changement de la branche principale ni de l'interface.

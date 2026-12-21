@@ -1,0 +1,20 @@
+{
+  "sources": {
+    "lexique_tsv_sha256": "fe333b4f9e1797f23922d5863cde28635ee13685813af0f9b4b4b9f7d4610a5a",
+    "lexique_json_sha256": "3f7ba28fd06c1ea971a203a0582be1e2592bbbbb920d68bdc0654ddd154e9fb3",
+    "natures_sha256": "23ee69bb2b147b94233caf366bdea52a8cba6809b2fae50840b30e669aea6932"
+  },
+  "min_length": 4,
+  "max_length": 4,
+  "count": 444,
+  "distinct_lemmas": 403,
+  "subjunctive_imperfect_exclusions": [],
+  "manual_exclusions": [],
+  "sha256": "470d762b261da851473620b35bdf73b76ab373e25e1ea35a919161d40340e897",
+  "allowed_sizes": [
+    4,
+    5
+  ],
+  "max_short_implants": 1,
+  "policy": "fallback"
+}

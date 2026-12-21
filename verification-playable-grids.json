@@ -1,0 +1,182 @@
+{
+  "kind": "production_reference_verification",
+  "seed": 20261223000,
+  "accepted_per_size": 250,
+  "source": {
+    "lexique_tsv_sha256": "fe333b4f9e1797f23922d5863cde28635ee13685813af0f9b4b4b9f7d4610a5a",
+    "lexique_json_sha256": "3f7ba28fd06c1ea971a203a0582be1e2592bbbbb920d68bdc0654ddd154e9fb3",
+    "natures_sha256": "23ee69bb2b147b94233caf366bdea52a8cba6809b2fae50840b30e669aea6932"
+  },
+  "valid_word_count": 154419,
+  "long_implant_pool": 10770,
+  "short_implant_pool": 444,
+  "groups": [
+    {
+      "size": 4,
+      "accepted": 250,
+      "required_implants": 3,
+      "total_candidate_draws": 1989,
+      "attempts_per_accepted_grid": {
+        "mean": 7.956,
+        "median": 5.0,
+        "p95": 23,
+        "max": 74
+      },
+      "python_generation_ms": {
+        "mean": 27.957,
+        "median": 17.151,
+        "p95": 84.685,
+        "max": 231.97
+      },
+      "accepted_with_short_word": 134,
+      "unique_boards": 250,
+      "paths_verified": 750,
+      "pedagogical_lemmas": {
+        "mean": 11.304,
+        "median": 11.0,
+        "p95": 14,
+        "max": 19
+      },
+      "valid_words": {
+        "mean": 48.328,
+        "median": 46.0,
+        "p95": 75,
+        "max": 106
+      },
+      "unused_pedagogical_pct": {
+        "mean": 1.7,
+        "median": 0.0,
+        "p95": 6.25,
+        "max": 18.75
+      },
+      "vowels_in_rounded_target_range": 199
+    },
+    {
+      "size": 5,
+      "accepted": 250,
+      "required_implants": 4,
+      "total_candidate_draws": 1762,
+      "attempts_per_accepted_grid": {
+        "mean": 7.048,
+        "median": 5.0,
+        "p95": 17,
+        "max": 35
+      },
+      "python_generation_ms": {
+        "mean": 25.93,
+        "median": 18.574,
+        "p95": 68.329,
+        "max": 119.842
+      },
+      "accepted_with_short_word": 62,
+      "unique_boards": 250,
+      "paths_verified": 1000,
+      "pedagogical_lemmas": {
+        "mean": 17.824,
+        "median": 17.0,
+        "p95": 22,
+        "max": 26
+      },
+      "valid_words": {
+        "mean": 86.412,
+        "median": 85.0,
+        "p95": 125,
+        "max": 156
+      },
+      "unused_pedagogical_pct": {
+        "mean": 2.304,
+        "median": 0.0,
+        "p95": 8.0,
+        "max": 12.0
+      },
+      "vowels_in_rounded_target_range": 221
+    },
+    {
+      "size": 6,
+      "accepted": 250,
+      "required_implants": 5,
+      "total_candidate_draws": 919,
+      "attempts_per_accepted_grid": {
+        "mean": 3.676,
+        "median": 3.0,
+        "p95": 10,
+        "max": 16
+      },
+      "python_generation_ms": {
+        "mean": 13.793,
+        "median": 10.8045,
+        "p95": 38.712,
+        "max": 59.345
+      },
+      "accepted_with_short_word": 0,
+      "unique_boards": 250,
+      "paths_verified": 1250,
+      "pedagogical_lemmas": {
+        "mean": 22.896,
+        "median": 22.0,
+        "p95": 28,
+        "max": 36
+      },
+      "valid_words": {
+        "mean": 123.092,
+        "median": 120.0,
+        "p95": 171,
+        "max": 225
+      },
+      "unused_pedagogical_pct": {
+        "mean": 4.056,
+        "median": 2.778,
+        "p95": 8.333,
+        "max": 19.444
+      },
+      "vowels_in_rounded_target_range": 238
+    },
+    {
+      "size": 7,
+      "accepted": 250,
+      "required_implants": 5,
+      "total_candidate_draws": 962,
+      "attempts_per_accepted_grid": {
+        "mean": 3.848,
+        "median": 3.0,
+        "p95": 11,
+        "max": 27
+      },
+      "python_generation_ms": {
+        "mean": 13.006,
+        "median": 9.0925,
+        "p95": 35.802,
+        "max": 114.966
+      },
+      "accepted_with_short_word": 0,
+      "unique_boards": 250,
+      "paths_verified": 1250,
+      "pedagogical_lemmas": {
+        "mean": 27.728,
+        "median": 27.0,
+        "p95": 34,
+        "max": 43
+      },
+      "valid_words": {
+        "mean": 154.388,
+        "median": 151.0,
+        "p95": 218,
+        "max": 272
+      },
+      "unused_pedagogical_pct": {
+        "mean": 10.661,
+        "median": 10.204,
+        "p95": 18.367,
+        "max": 24.49
+      },
+      "vowels_in_rounded_target_range": 250
+    }
+  ],
+  "input_sha256": {
+    "pedagogical.json.gz": "8682c97ee7da1be36369fa4c32c6621720e0856ccfe5cd4994bd1957e095d13d",
+    "implant-pool.json": "37c4d04c91e519371f7bd7382f434b662e5c09256e3e27da8fdb80b27a8d526d",
+    "corpus-audit.json": "a5c729dd4699f8f0378d6d789ce1a13a5cda620fd6b18111ea1245a317b00d24",
+    "implant-pool-four.json": "470d762b261da851473620b35bdf73b76ab373e25e1ea35a919161d40340e897",
+    "short-pool-audit.json": "c4b234b4e315110d3f19d1a47cbea27b452392e392fff4e49bb2d437571f49e9"
+  }
+}

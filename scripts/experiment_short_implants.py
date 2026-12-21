@@ -49,7 +49,7 @@ def run(corpus, short, draws, seed):
                 count[(q.implanted,k)]+=1
                 grids.add(grid.letters)
                 total_richness.append(q.common_lemmas)
-                if q.accepted:
+                if q.lexically_accepted:
                     accepted_count[(q.implanted,k)]+=1
                     accepted_richness.append(q.common_lemmas)
                     if q.implanted==target:

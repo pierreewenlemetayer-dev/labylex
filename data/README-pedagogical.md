@@ -7,6 +7,8 @@ Sources : Lexique 4, Boris New, Christophe Pallier, G. Schalchli, J. Bourgin et 
 ## Fichiers
 - `pedagogical.json.gz` : corpus JSON compressé, 29 002 formes normalisées. Chaque clé correspond à [lemme normalisé retenu, fréquence de la forme dans l'analyse retenue, fréquence de ce lemme, présence directe dans Natures (0/1), indicateur d'ambiguïté (0 dans ce fichier)].
 - `implant-pool.json` : 10 770 formes de longueur 5–8, sans filtre de fréquence, après exclusion des graphies exclusivement au subjonctif imparfait et des graphies signalées lors de la relecture.
+- `implant-pool-four.json` : 444 formes de quatre lettres, autorisées uniquement en dernier recours, au maximum une par grille 4×4 ou 5×5.
+- `short-pool-audit.json` : contrôle de provenance et d’intégrité de cette extension.
 - `corpus-audit.json` : comptages, contrôles et empreintes des trois sources.
 - `../scripts/build_pedagogical_corpus.py` : reconstruction à partir des deux fichiers Lexique fournis et de Natures.
 - `../scripts/test_pedagogical_corpus.py` : tests de non-régression sur un petit corpus synthétique.

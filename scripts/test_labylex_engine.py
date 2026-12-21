@@ -1,6 +1,7 @@
 """Regression tests for the engine, independent exhaustive enumeration included."""
 import random
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from collections import Counter
 from labylex_engine import (
@@ -100,7 +101,29 @@ class EngineTest(unittest.TestCase):
     def test_insufficient_quality_never_silently_accepted(self):
         corpus = fixture({'AAAAA'}, {'AAAAA'})
         with self.assertRaises(RuntimeError):
-            generate_playable(4, corpus, random.Random(5),max_attempts=2)
+            generate_playable(6, corpus, random.Random(5),max_attempts=2)
+
+    def test_complete_implant_count_is_mandatory(self):
+        b="ABCDEFGHIJKLMNOP"
+        path=(0,1,2,3,7,6,5,4,8,9,10,11,15,14,13,12)
+        words={"".join(b[j] for j in path[i:i+4]) for i in range(11)}
+        words.add("".join(b[j] for j in path[:7]))
+        a,bword=("".join(b[j] for j in p) for p in (path[:5],path[5:10]))
+        words.update((a,bword))
+        corpus=fixture(words, (a,bword))
+        corpus.pedagogical={w:[w,1,1,1,0] for w in words}
+        corpus.common=frozenset(words)
+        corpus.short_pool=tuple(w for w in words if len(w)==4)
+        grid=Grid(4,b,(Plant(a,a,path[:5]),Plant(bword,bword,path[5:10])))
+        q=measure(grid,corpus)
+        self.assertTrue(q.lexically_accepted)
+        self.assertFalse(q.accepted)
+        # A lexically excellent incomplete board is never returned to the player.
+        with patch("labylex_engine.make_candidate",return_value=grid) as make:
+            with self.assertRaises(RuntimeError):
+                generate_playable(4,corpus,random.Random(1),max_attempts=3)
+            self.assertEqual(make.call_count,3)
+            self.assertEqual(make.call_args.kwargs["short_policy"],"fallback")
 
     def test_duplicate_lemma_or_unchanged_plant_rejected(self):
         corpus = fixture({'AAAAA','AAAAAA'},{'AAAAA','AAAAAA'})

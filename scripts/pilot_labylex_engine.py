@@ -44,7 +44,7 @@ def pilot(corpus, per_size=100):
             for p, r in zip(grid.plants, c):
                 assert accepted_word(grid, p.path, corpus) == p.word
                 assert r['path'] == list(p.path) and r['found'] == (p.word in yes)
-            if sample is None or (q.accepted and len(grid.plants)==target and not sample['quality']['accepted']):
+            if sample is None or (q.lexically_accepted and len(grid.plants)==target and not sample['quality']['lexically_accepted']):
                 sample = {'letters':[grid.letters[i:i+n] for i in range(0,n*n,n)],
                           'implanted':c,'quality':asdict(q)}
         def mean(attribute):
@@ -52,7 +52,7 @@ def pilot(corpus, per_size=100):
         group = {'size':n,'target':target,'draws':per_size,'paths_verified':plants,
                  'implant_count_distribution':dict(sorted(Counter(r.implanted for r in rows).items())),
                  'average_implants':mean('implanted'),'unique_boards':len(boards),
-                 'accepted':sum(r.accepted for r in rows),
+                 'accepted':sum(r.lexically_accepted for r in rows),
                  'common_lemma_minimum':MIN_COMMON_LEMMAS[n],
                  'average_common_lemmas':mean('common_lemmas'),
                  'average_pedagogical_words':mean('pedagogical_words'),

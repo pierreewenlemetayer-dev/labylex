@@ -97,11 +97,11 @@ def simulate(corpus, draws, seed):
             if not lemma_ok: rejection['lemmas']+=1
             if not long_ok: rejection['long_word']+=1
             if not unused_ok: rejection['unused_cells']+=1
-            assert q.accepted==(long_ok and unused_ok and lemma_ok)
+            assert q.lexically_accepted==(long_ok and unused_ok and lemma_ok)
             if long_ok and unused_ok:
                 for k in range(1, MIN_COMMON_LEMMAS[n]+1):
                     if q.common_lemmas>=k: accepted_by_minimum[k]+=1
-            if q.accepted:
+            if q.lexically_accepted:
                 accepted.append(q)
                 accepted_boards.add(grid.letters)
                 accepted_implants.update(p.word for p in grid.plants)

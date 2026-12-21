@@ -54,6 +54,7 @@ class Corpus:
     trie: dict
     source: Mapping
     implant_exclusions: frozenset[str] = frozenset()
+    short_pool: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,7 @@ class GridQuality:
     vowel_count: int
     implanted: int
     target: int
+    lexically_accepted: bool
     accepted: bool
 
 
@@ -119,8 +121,26 @@ def load_corpus(lexique_json: Path, data_dir: Path) -> Corpus:
             and set(audit["weights"]) == set(VOWELS + CONSONANTS)
             and all(v > 0 for v in audit["weights"].values())):
         raise ValueError("Corpus integrity failure")
+    # Production short-word whitelist is separately audited, preserving the
+    # exact long-pool and audit snapshots used in historical simulations.
+    short_audit = json.loads((data_dir / "short-pool-audit.json").read_text())
+    short_raw = (data_dir / "implant-pool-four.json").read_bytes()
+    short_pool = tuple(json.loads(short_raw))
+    short_exclusions = set(short_audit["subjunctive_imperfect_exclusions"]) | set(short_audit["manual_exclusions"])
+    expected_short = {w for w,v in pedagogical.items() if len(w)==4 and not v[4]} - quality_exclusions - short_exclusions
+    if not (short_audit["sources"] == audit["sources"]
+            and short_audit["sha256"] == hashlib.sha256(short_raw).hexdigest()
+            and short_audit["allowed_sizes"] == [4,5]
+            and short_audit["max_short_implants"] == 1
+            and short_audit["policy"] == "fallback"
+            and len(short_pool) == len(set(short_pool)) == short_audit["count"]
+            and set(short_pool) == expected_short
+            and set(short_pool) <= words):
+        raise ValueError("Short implant corpus integrity failure")
     return Corpus(words, pedagogical, tuple(sorted(pool)), common,
-                  audit["weights"], make_trie(words), audit["sources"], frozenset(exclusions | tense_exclusions))
+                  audit["weights"], make_trie(words), audit["sources"],
+                  frozenset(exclusions | tense_exclusions | short_exclusions | quality_exclusions),
+                  tuple(sorted(short_pool)))
 
 
 def path_word(letters: str, size: int, path: Sequence[int]) -> str | None:
@@ -282,8 +302,10 @@ def make_candidate(size: int, corpus: Corpus, rng: random.Random,
     return grid
 
 
-def validate_implants(grid: Grid, corpus: Corpus, *, short_pool: Sequence[str] = ()) -> None:
+def validate_implants(grid: Grid, corpus: Corpus, *, short_pool: Sequence[str] | None = None) -> None:
     """Check final paths, authorized pool, and the actual contribution of each implant."""
+    if short_pool is None:
+        short_pool = corpus.short_pool if grid.size in (4,5) else ()
     pool = set(corpus.pool) | set(short_pool)
     if sum(len(p.word)==4 for p in grid.plants)>int(bool(short_pool)) or (short_pool and grid.size not in (4,5)):
         raise ValueError("Invalid short-word implantation")
@@ -319,23 +341,33 @@ def measure(grid: Grid, corpus: Corpus) -> GridQuality:
     unused = cells - len(used)
     # Retain the agreed unused-cell rule for ALL playable words. Also measure
     # pedagogical coverage separately to see whether it is substantially lower.
-    accepted = (len(lemmas) >= MIN_COMMON_LEMMAS[grid.size]
+    lexical_ok = (len(lemmas) >= MIN_COMMON_LEMMAS[grid.size]
                 and longest >= MIN_COMMON_LONG_LENGTH
                 and unused <= cells*MAX_UNUSED_FRACTION)
+    accepted = lexical_ok and len(grid.plants) == TARGET_PLANTS[grid.size]
     return GridQuality(len(found), len(found.keys() & corpus.pedagogical),
                        len(common), len(lemmas), longest, max(map(len, found), default=0),
                        unused, cells-len(used_pedagogical),
                        sum(c in VOWELS for c in grid.letters), len(grid.plants),
-                       TARGET_PLANTS[grid.size], accepted)
+                       TARGET_PLANTS[grid.size], lexical_ok, accepted)
 
 
 def generate_playable(size: int, corpus: Corpus, rng: random.Random,
                       max_attempts: int = 200) -> tuple[Grid, GridQuality, int]:
-    """Never silently lower quality thresholds; raise after finite retries."""
+    """Generate an actual playable grid under the final, mandatory rules.
+
+    A short word is permitted only as a last resort in the smaller sizes.
+    Never relax the number of implants or the lexical-quality requirements.
+    """
     if max_attempts < 1:
         raise ValueError("max_attempts must be positive")
+    if size not in TARGET_PLANTS:
+        raise ValueError("Labylex sizes are 4, 5, 6, 7")
+    if size in (4,5) and not corpus.short_pool:
+        raise ValueError("Missing audited short-word pool")
     for attempt in range(1, max_attempts+1):
-        grid = make_candidate(size, corpus, rng)
+        grid = make_candidate(size, corpus, rng, short_pool=corpus.short_pool if size in (4,5) else (),
+                              short_policy="fallback" if size in (4,5) else "none")
         quality = measure(grid, corpus)
         if quality.accepted:
             return grid, quality, attempt
