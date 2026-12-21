@@ -82,6 +82,21 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(len(correction(grid,found)),1)
         self.assertTrue(correction(grid,found)[0]["found"])
 
+    def test_short_word_constraint(self):
+        corpus=fixture({"AAAAA","AAAAB","AAAA","AAAB"},{"AAAAA","AAAAB"})
+        for w in ("AAAA","AAAB"):
+            corpus.pedagogical[w]=[w,1,1,1,0]
+        short=("AAAA","AAAB")
+        for mode in ("mixed","fallback","last_slot"):
+            grid=make_candidate(4,corpus,random.Random(13),short_pool=short,short_policy=mode)
+            self.assertLessEqual(sum(len(p.word)==4 for p in grid.plants),1)
+            validate_implants(grid,corpus,short_pool=short)
+        with self.assertRaises(ValueError):
+            make_candidate(6,corpus,random.Random(13),short_pool=short,short_policy="mixed")
+        grid=Grid(4,"AAAAAAAAAAAAAAAB",(Plant("AAAA","AAAA",(0,1,2,3)),Plant("AAAB","AAAB",(12,13,14,15))))
+        with self.assertRaises(ValueError):
+            validate_implants(grid,corpus,short_pool=short)
+
     def test_insufficient_quality_never_silently_accepted(self):
         corpus = fixture({'AAAAA'}, {'AAAAA'})
         with self.assertRaises(RuntimeError):

@@ -62,7 +62,9 @@ def digest(path):
 def dump(path, obj):
     path.write_text(json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n',encoding='utf-8')
 
-def build(tsv, jpath, npath, out):
+def build(tsv, jpath, npath, out, min_implant_length=5):
+    if min_implant_length not in (4,5):
+        raise ValueError('Implants must have at least four or five letters')
     out.mkdir(parents=True,exist_ok=True)
     j=json.loads(jpath.read_text(encoding='utf-8-sig'))
     n=json.JSONDecoder().raw_decode(npath.read_text(encoding='utf-8-sig').split('window.NATURES_DATA =',1)[1].lstrip())[0]
@@ -127,9 +129,9 @@ def build(tsv, jpath, npath, out):
             data[w]=[lem,best[3],best[5],int(w in direct),int(w in ambiguous_new)]
         else:
             # Validated Natures word, but the Lexique class does not align.
-            # Keep as direct, do not propagate nor make eligible for implants.
+            # Keep the direct Natures form, but never propagate it.
             data[w]=[w,0,0,1,0]
-    candidates={w for w,(l,f,fl,d,a) in data.items() if 5<=len(w)<=8 and not a}
+    candidates={w for w,(l,f,fl,d,a) in data.items() if min_implant_length<=len(w)<=8 and not a}
     # Exclude an imperfect subjunctive only if EVERY approved analysis of
     # the normalized spelling belongs exclusively to this verbal tense.
     # A homograph in another authorized tense or grammatical category
@@ -178,11 +180,13 @@ def build(tsv, jpath, npath, out):
        'implant_pool':len(pool),'implant_pool_direct':len(pool&direct),
        'implant_pool_added':len(pool-direct),
        'pool_by_length':dict(Counter(map(len,pool))),
-       'frequency_comparison':{str(t):sum(5<=len(w)<=8 and f>=t and not a for w,(l,f,fl,d,a) in data.items()) for t in (1,2,5,10,20)},
-       'excluded_ambiguous_by_length':sum(5<=len(w)<=8 for w in ambiguous_new),
+       'frequency_comparison':{str(t):sum(min_implant_length<=len(w)<=8 and f>=t and not a for w,(l,f,fl,d,a) in data.items()) for t in (1,2,5,10,20)},
+       'excluded_ambiguous_by_length':sum(min_implant_length<=len(w)<=8 for w in ambiguous_new),
        'weights':dict(weights),
        'natures_missing_playable':sorted(w for w,cs in n if valid(w) and norm(w) not in words),
     }
+    if min_implant_length != 5:
+        report['implant_pool_min_length']=min_implant_length
     safe_data={w:v for w,v in data.items() if not v[4]}
     assert len(safe_data)==len(pedagogical)-len(ambiguous_new)
     assert direct<=safe_data.keys() and pool<=safe_data.keys() and common<=safe_data.keys()
@@ -200,12 +204,13 @@ def build(tsv, jpath, npath, out):
     (out/'implant-review.tsv').write_text('word\tlemma\tform_frequency\tlemma_frequency\tsource\n'+'\n'.join(
         '\t'.join(map(str,[w,*data[w][:3], 'Natures' if w in direct else 'inflection'])) for w in sorted(pool))+'\n',encoding='utf-8')
     (out/'ambiguous-review.tsv').write_text('word\tapproved_analyses\tall_analyses\n'+'\n'.join(
-        w+'\t'+repr(matched[w])+'\t'+repr(by_normal[w]) for w in sorted(ambiguous_new) if 5<=len(w)<=8)+'\n',encoding='utf-8')
+        w+'\t'+repr(matched[w])+'\t'+repr(by_normal[w]) for w in sorted(ambiguous_new) if min_implant_length<=len(w)<=8)+'\n',encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False,indent=2))
     return report
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('tsv','lexique_json','natures_js','output'): p.add_argument(name,type=Path)
+    p.add_argument('--min-implant-length',type=int,choices=(4,5),default=5)
     a=p.parse_args()
-    build(a.tsv,a.lexique_json,a.natures_js,a.output)
+    build(a.tsv,a.lexique_json,a.natures_js,a.output,a.min_implant_length)

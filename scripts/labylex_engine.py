@@ -221,17 +221,27 @@ def _place(word: str, board: Sequence[str], size: int, rng: random.Random,
     return search((), 0, False)
 
 
-def make_candidate(size: int, corpus: Corpus, rng: random.Random) -> Grid:
-    """v4 placement method with explicit paths, no duplicate lemmas or overwrite."""
+def make_candidate(size: int, corpus: Corpus, rng: random.Random,
+                   *, short_pool: Sequence[str] = (), short_policy: str = "none") -> Grid:
+    """v4 placement method; optional short-word policies for experiments only."""
     if size not in TARGET_PLANTS:
         raise ValueError("Labylex sizes are 4, 5, 6, 7")
+    if short_policy not in ("none","mixed","fallback","last_slot"):
+        raise ValueError("Unknown short-word policy")
+    if short_policy != "none" and (size not in (4,5) or not short_pool):
+        raise ValueError("Short implants are restricted to 4x4 and 5x5")
+    if short_policy == "none":
+        short_pool = ()
     target = TARGET_PLANTS[size]
     board = [""] * (size*size)
     plants = []
     lemmas = set()
-    for _ in range(target):
+    short_used = False
+
+    def try_pool(pool):
+        nonlocal short_used
         for _attempt in range(WORD_ATTEMPTS):
-            w = rng.choice(corpus.pool)
+            w = rng.choice(pool)
             lemma = corpus.pedagogical[w][0]
             if lemma in lemmas:
                 continue
@@ -242,8 +252,20 @@ def make_candidate(size: int, corpus: Corpus, rng: random.Random) -> Grid:
                 board[i] = c
             plants.append(Plant(w, lemma, path))
             lemmas.add(lemma)
-            break
+            short_used = short_used or len(w)==4
+            return True
+        return False
 
+    combined = corpus.pool + tuple(short_pool) if short_policy=="mixed" else corpus.pool
+    for slot in range(target):
+        if short_policy == "mixed" and not short_used:
+            try_pool(combined)
+        elif short_policy == "last_slot" and slot==target-1 and not short_used:
+            if not try_pool(short_pool):
+                try_pool(corpus.pool)
+        else:
+            if not try_pool(corpus.pool) and short_policy in ("fallback","last_slot") and not short_used:
+                try_pool(short_pool)
     # Method A, as in v4: aim for 35–45% vowels with integer rounding.
     # Prior implants cannot be overwritten if their letters limit that range.
     empty = [i for i, c in enumerate(board) if not c]
@@ -256,13 +278,17 @@ def make_candidate(size: int, corpus: Corpus, rng: random.Random) -> Grid:
     for i, c in zip(empty, fill):
         board[i] = c
     grid = Grid(size, "".join(board), tuple(plants))
-    validate_implants(grid, corpus)
+    validate_implants(grid, corpus, short_pool=short_pool)
     return grid
 
 
-def validate_implants(grid: Grid, corpus: Corpus) -> None:
+def validate_implants(grid: Grid, corpus: Corpus, *, short_pool: Sequence[str] = ()) -> None:
     """Check final paths, authorized pool, and the actual contribution of each implant."""
-    pool = set(corpus.pool)
+    pool = set(corpus.pool) | set(short_pool)
+    if sum(len(p.word)==4 for p in grid.plants)>int(bool(short_pool)) or (short_pool and grid.size not in (4,5)):
+        raise ValueError("Invalid short-word implantation")
+    if any(len(w)!=4 or w not in corpus.pedagogical or w not in corpus.valid_words or w in corpus.implant_exclusions for w in short_pool):
+        raise ValueError("Invalid short candidate pool")
     seen_words, seen_lemmas, occupied = set(), set(), set()
     if len(grid.letters) != grid.size*grid.size or not re.fullmatch("[A-Z]+", grid.letters):
         raise ValueError("Invalid grid letters")
