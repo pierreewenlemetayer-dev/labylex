@@ -3,8 +3,8 @@ const $=id=>document.getElementById(id);
 const home=$("home"),game=$("game"),result=$("result"),start=$("start");
 const input=$("word-input"),feedback=$("feedback"),keyboard=$("keyboard");
 const submit=$("submit"),finish=$("finish"),homeStatus=$("home-status");
-const aboutDialog=$("about-dialog"),endDialog=$("finish-dialog");
-let worker=null,requestId=0,pending=null,ready=false,mode="home",current=null,finalResult=null,highlightTimer=null;
+const aboutDialog=$("about-dialog"),endDialog=$("finish-dialog"),leaveDialog=$("leave-dialog");
+let worker=null,requestId=0,pending=null,ready=false,mode="home",current=null,finalResult=null,highlightTimer=null,feedbackTimer=null;
 let foundCount=0,score=0,selectedCorrection=null;
 const buttons=[];
 
@@ -47,8 +47,10 @@ function homePreview(){
   illuminate($("home-board"),path);
 }
 function setFeedback(message="",kind=""){
-  feedback.textContent=message;
+  clearTimeout(feedbackTimer);
+  feedback.textContent=message||(current?`Il y a au moins ${current.implanted} mots à trouver dans cette grille`:"");
   feedback.className=`feedback ${kind}`.trim();
+  if(message)feedbackTimer=setTimeout(()=>{if(mode==="game")setFeedback();},kind==="good"?1200:3500);
 }
 function updateScore(){
   $("word-count").textContent=foundCount;
@@ -63,19 +65,19 @@ function post(type,props={}){
   pending={id,type};worker.postMessage({id,type,...props});
 }
 function focusInput(){
-  if(mode==="game"&&!endDialog.open&&!aboutDialog.open) input.focus({preventScroll:true});
+  if(mode==="game"&&!endDialog.open&&!aboutDialog.open&&!leaveDialog.open) input.focus({preventScroll:true});
 }
 function initWorker(){
   if(worker)worker.terminate();
   ready=false;pending=null;start.disabled=true;start.textContent="Commencer";
   homeStatus.textContent="Chargement des mots…";
   try{
-    worker=new Worker(new URL("./worker.js",import.meta.url),{type:"module"});
+    worker=new Worker(new URL("./worker.js?v=20261221b",import.meta.url),{type:"module"});
     worker.onmessage=({data})=>onResponse(data);
     worker.onerror=()=>{
       worker?.terminate();ready=false;pending=null;
       if(mode!=="home"){
-        clearTimeout(highlightTimer);if(endDialog.open)endDialog.close();showScreen("home");
+        clearTimeout(highlightTimer);clearTimeout(feedbackTimer);if(endDialog.open)endDialog.close();if(leaveDialog.open)leaveDialog.close();showScreen("home");
         onFailure("La partie a été interrompue. Réessaie pour commencer une nouvelle partie.");
       }else onFailure("Impossible de charger le jeu. Réessaie.");
     };
@@ -102,7 +104,7 @@ function onResponse(data){
   if(data.type==="ready"){
     ready=true;start.disabled=false;start.textContent="Commencer";homeStatus.textContent="";
   }else if(data.type==="grid"){
-    current={size:data.size,letters:data.letters};foundCount=score=0;updateScore();
+    current={size:data.size,letters:data.letters,implanted:data.implanted};foundCount=score=0;updateScore();
     input.value="";setFeedback();drawBoard($("game-board"),current.letters,current.size);
     enableGameControls(true);showScreen("game");focusInput();
   }else if(data.type==="submission"){
@@ -113,7 +115,7 @@ function onResponse(data){
       clearTimeout(highlightTimer);illuminate($("game-board"),data.path);
       highlightTimer=setTimeout(()=>illuminate($("game-board")),1200);
     }else{
-      const messages={short:"4 lettres au minimum.",duplicate:"Mot déjà trouvé.",invalid:"Ce mot n’est pas présent dans la grille.",ended:"La partie est terminée."};
+      const messages={short:"4 lettres au minimum.",duplicate:"Mot déjà trouvé.",invalid:"Ce mot n’est pas présent dans la grille ou absent du dictionnaire utilisé.",ended:"La partie est terminée."};
       setFeedback(messages[data.status]||"Mot non reconnu.",data.status==="invalid"||data.status==="short"?"bad":"");
       input.select();
     }
@@ -163,7 +165,7 @@ function validate(){
   post("submit",{word});
 }
 function renderResult(data){
-  clearTimeout(highlightTimer);finalResult=data;selectedCorrection=null;
+  clearTimeout(highlightTimer);clearTimeout(feedbackTimer);if(leaveDialog.open)leaveDialog.close();finalResult=data;selectedCorrection=null;
   $("final-count").textContent=data.count;$("final-score").textContent=data.score;
   $("copy-status").textContent="";
   drawBoard($("result-board"),current.letters,current.size);
@@ -189,7 +191,7 @@ function renderResult(data){
   showScreen("result");window.scrollTo(0,0);
 }
 function resetHome(){
-  clearTimeout(highlightTimer);current=null;finalResult=null;
+  clearTimeout(highlightTimer);clearTimeout(feedbackTimer);pending=null;current=null;finalResult=null;
   start.textContent="Commencer";start.disabled=!ready;homeStatus.textContent="";
   showScreen("home");window.scrollTo(0,0);
   start.focus({preventScroll:true});
@@ -216,6 +218,19 @@ $("confirm-finish").addEventListener("click",()=>{
   endDialog.close();enableGameControls(false);post("finish");
 });
 $("new-game").addEventListener("click",resetHome);
+$("home-link").addEventListener("click",event=>{
+  // A modified click keeps the normal browser behavior (open in a new tab).
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(mode==="game"){
+    if(!pending||pending.type==="submit")leaveDialog.showModal();
+  }else if(mode==="result")resetHome();
+});
+$("cancel-leave").addEventListener("click",()=>leaveDialog.close());
+leaveDialog.addEventListener("close",focusInput);
+$("confirm-leave").addEventListener("click",()=>{
+  resetHome();leaveDialog.close();start.focus({preventScroll:true});
+});
 $("copy-result").addEventListener("click",copyResult);
 $("about").addEventListener("click",()=>aboutDialog.showModal());
 aboutDialog.addEventListener("click",event=>{
@@ -227,7 +242,7 @@ aboutDialog.addEventListener("close",focusInput);
 // Physical keyboard also works when a non-text element has focus.
 document.addEventListener("keydown",e=>{
   if(mode!=="game"||pending||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||
-     aboutDialog.open||endDialog.open||document.activeElement===input)return;
+     aboutDialog.open||endDialog.open||leaveDialog.open||document.activeElement===input)return;
   if(/^\p{L}$/u.test(e.key)){e.preventDefault();replaceInput(normalizeWord(e.key));}
   else if(e.key==="Backspace"){e.preventDefault();replaceInput("",true);}
   else if(e.key==="Enter"&&!["BUTTON","A"].includes(document.activeElement?.tagName)){e.preventDefault();validate();}

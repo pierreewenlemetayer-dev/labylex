@@ -40,7 +40,7 @@ self.onmessage=async e=>{
       const corpus=await corpusPromise;
       const {grid,solution}=generatePlayable(size,corpus);
       session=new GameSession(grid,solution);
-      self.postMessage({type:"grid",id,size,letters:grid.letters});
+      self.postMessage({type:"grid",id,size,letters:grid.letters,implanted:grid.plants.length});
     }else if(type==="submit"){
       if(!session)throw Error("Partie non démarrée");
       self.postMessage({type:"submission",id,...session.submit(String(word))});

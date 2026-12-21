@@ -61,6 +61,8 @@ try{
   await page.screenshot({path:"/tmp/labylex-screens/home-desktop.png"});
   const letters=await start(page,4);
   assert.equal(letters.length,16);
+  const hint=n=>`Il y a au moins ${n} mots à trouver dans cette grille`;
+  assert.equal(await page.locator("#feedback").innerText(),hint(3));
   await page.screenshot({path:"/tmp/labylex-screens/game-desktop.png"});
   const all=solve(letters,4,corpus).found;
   const selected=[...all.keys()].sort((a,b)=>a.length-b.length||a.localeCompare(b));
@@ -70,7 +72,9 @@ try{
   await page.locator("#word-input").fill(first);await page.locator("#submit").click();
   await page.getByText("Mot déjà trouvé.",{exact:true}).waitFor();assert.equal(await page.locator("#score").innerText(),String(first.length));
   await page.locator("#word-input").fill("ZZZZZZZZ");await page.locator("#submit").click();
-  await page.getByText("Ce mot n’est pas présent dans la grille.",{exact:true}).waitFor();
+  await page.getByText("Ce mot n’est pas présent dans la grille ou absent du dictionnaire utilisé.",{exact:true}).waitFor();
+  // Error disappears after a short delay, then the actual implanted-word count returns.
+  await page.getByText(hint(3),{exact:true}).waitFor({timeout:6000});
   assert.equal(await page.locator("#word-count").innerText(),"1");
   let score=first.length,count=1;
   // Discover all solutions, including the implants, via the real form.
@@ -89,8 +93,26 @@ try{
   const clip=await page.evaluate(()=>navigator.clipboard.readText());
   assert(clip.includes("Grille : 4 × 4")&&clip.includes(`Mots trouvés : ${count}`)&&clip.includes(`Score : ${score} points`));
   await page.screenshot({path:"/tmp/labylex-screens/result-desktop.png"});
-  await page.locator("#new-game").click();
+  await page.locator("#home-link").click();
   assert(await page.locator("#home").isVisible());
+  assert(!(await page.locator("#leave-dialog").isVisible()));
+  // Leaving a live game requires confirmation, even with no points.
+  const exitGrid=await start(page,4);
+  await page.locator("#home-link").click();
+  assert(await page.locator("#leave-dialog").isVisible());
+  await page.locator("#cancel-leave").click();
+  assert(await page.locator("#game").isVisible());
+  assert.equal((await page.locator("#game-board .letter").allTextContents()).join(""),exitGrid);
+  await found(page,[...solve(exitGrid,4,corpus).found.keys()][0],[...solve(exitGrid,4,corpus).found.keys()][0].length,1);
+  await page.locator("#home-link").click();
+  await page.locator("#cancel-leave").click();
+  assert.equal(await page.locator("#word-count").innerText(),"1");
+  await page.locator("#home-link").click();
+  await page.locator("#confirm-leave").click();
+  assert(await page.locator("#home").isVisible());
+  await start(page,4);assert.equal(await page.locator("#word-count").innerText(),"0");
+  assert.equal(await page.locator("#score").innerText(),"0");
+  await page.locator("#home-link").click();await page.locator("#confirm-leave").click();
   // Mobile sizes; real on-screen keyboard, no horizontal overflow.
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const phone=await mobile.newPage();monitor(phone);
@@ -98,6 +120,7 @@ try{
   const dimensions=[];
   for(const n of [4,5,6,7]){
     const b=await start(phone,n);assert.equal(b.length,n*n);
+    assert.equal(await phone.locator("#feedback").innerText(),hint(n===4?3:n===5?4:5));
     const word=[...solve(b,n,corpus).found.keys()][0];
     await found(phone,word,word.length,1,true);
     const layout=await phone.evaluate(()=>({screen:innerHeight,scrollWidth:document.documentElement.scrollWidth,width:innerWidth,keyboardBottom:document.querySelector("#keyboard").getBoundingClientRect().bottom,endBottom:document.querySelector("#finish").getBoundingClientRect().bottom}));
