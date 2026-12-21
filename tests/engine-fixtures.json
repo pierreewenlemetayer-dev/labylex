@@ -1,0 +1,945 @@
+[
+  {
+    "grid": {
+      "size": 4,
+      "letters": "ALADISCETEHIONSO",
+      "plants": [
+        {
+          "word": "DECALAIT",
+          "lemma": "DECALER",
+          "path": [
+            3,
+            7,
+            6,
+            2,
+            1,
+            0,
+            4,
+            8
+          ]
+        },
+        {
+          "word": "HESITONS",
+          "lemma": "HESITER",
+          "path": [
+            10,
+            9,
+            5,
+            4,
+            8,
+            12,
+            13,
+            14
+          ]
+        },
+        {
+          "word": "SOIE",
+          "lemma": "SOIE",
+          "path": [
+            14,
+            15,
+            11,
+            7
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 44,
+      "pedagogical_words": 15,
+      "common_words": 15,
+      "common_lemmas": 10,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 0,
+      "vowel_count": 8,
+      "implanted": 3,
+      "target": 3,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "e340c3059c47106e941fb24c693a90a7582f6d4e1d32bf00e0f34cb764f4ce7a"
+  },
+  {
+    "grid": {
+      "size": 4,
+      "letters": "UOFCRORISNERENIM",
+      "plants": [
+        {
+          "word": "CIRERONS",
+          "lemma": "CIRER",
+          "path": [
+            3,
+            7,
+            11,
+            10,
+            6,
+            5,
+            9,
+            8
+          ]
+        },
+        {
+          "word": "MIENNES",
+          "lemma": "MIENNES",
+          "path": [
+            15,
+            14,
+            10,
+            9,
+            13,
+            12,
+            8
+          ]
+        },
+        {
+          "word": "FOURS",
+          "lemma": "FOUR",
+          "path": [
+            2,
+            1,
+            0,
+            4,
+            8
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 40,
+      "pedagogical_words": 14,
+      "common_words": 14,
+      "common_lemmas": 10,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 0,
+      "vowel_count": 7,
+      "implanted": 3,
+      "target": 3,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "5b06145a83e39c987a3e55d290ba3a831002c82797976afe8c723924e5363ff3"
+  },
+  {
+    "grid": {
+      "size": 4,
+      "letters": "ONPTMSMEUIONOPDT",
+      "plants": [
+        {
+          "word": "POUMONS",
+          "lemma": "POUMON",
+          "path": [
+            13,
+            12,
+            8,
+            4,
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "word": "DOMPTENT",
+          "lemma": "DOMPTER",
+          "path": [
+            14,
+            10,
+            6,
+            2,
+            3,
+            7,
+            11,
+            15
+          ]
+        },
+        {
+          "word": "PION",
+          "lemma": "PION",
+          "path": [
+            13,
+            9,
+            10,
+            11
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 25,
+      "pedagogical_words": 11,
+      "common_words": 11,
+      "common_lemmas": 10,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 0,
+      "vowel_count": 6,
+      "implanted": 3,
+      "target": 3,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "fe5790e735b3a4148f9ebed32fd1cfe6d05d0226c316bb73e9bebf6c132fd807"
+  },
+  {
+    "grid": {
+      "size": 5,
+      "letters": "RPAVEUELASTIARRSTRDASSOTU",
+      "plants": [
+        {
+          "word": "TORDRAIT",
+          "lemma": "TORDRE",
+          "path": [
+            23,
+            22,
+            17,
+            18,
+            13,
+            12,
+            11,
+            10
+          ]
+        },
+        {
+          "word": "VALEUR",
+          "lemma": "VALEUR",
+          "path": [
+            3,
+            8,
+            7,
+            6,
+            5,
+            0
+          ]
+        },
+        {
+          "word": "EPAVES",
+          "lemma": "EPAVE",
+          "path": [
+            6,
+            1,
+            2,
+            3,
+            4,
+            9
+          ]
+        },
+        {
+          "word": "AUTOS",
+          "lemma": "AUTO",
+          "path": [
+            19,
+            24,
+            23,
+            22,
+            21
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 101,
+      "pedagogical_words": 30,
+      "common_words": 30,
+      "common_lemmas": 18,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 2,
+      "vowel_count": 10,
+      "implanted": 4,
+      "target": 4,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "5729d3081a1b188389ddac00ceda937968df5d69a844e820456232a26ecf6b67"
+  },
+  {
+    "grid": {
+      "size": 5,
+      "letters": "SETETUNASIEJITRMGSEEEOLBV",
+      "plants": [
+        {
+          "word": "BLOGS",
+          "lemma": "BLOG",
+          "path": [
+            23,
+            22,
+            21,
+            16,
+            17
+          ]
+        },
+        {
+          "word": "JEUNAIT",
+          "lemma": "JEUNER",
+          "path": [
+            11,
+            10,
+            5,
+            6,
+            7,
+            12,
+            13
+          ]
+        },
+        {
+          "word": "VERITE",
+          "lemma": "VERITE",
+          "path": [
+            24,
+            19,
+            14,
+            9,
+            4,
+            3
+          ]
+        },
+        {
+          "word": "TETES",
+          "lemma": "TETE",
+          "path": [
+            4,
+            3,
+            2,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 92,
+      "pedagogical_words": 27,
+      "common_words": 27,
+      "common_lemmas": 19,
+      "common_longest": 7,
+      "longest": 7,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 2,
+      "vowel_count": 11,
+      "implanted": 4,
+      "target": 4,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "f494fa3702c72eb1b8912fef28920c8b645f2f264d96dc11ef232d94d26f502f"
+  },
+  {
+    "grid": {
+      "size": 5,
+      "letters": "DECETNILANESIMEZEDESERPET",
+      "plants": [
+        {
+          "word": "PRESIDES",
+          "lemma": "PRESIDER",
+          "path": [
+            22,
+            21,
+            16,
+            11,
+            12,
+            17,
+            18,
+            19
+          ]
+        },
+        {
+          "word": "LAMENTE",
+          "lemma": "LAMENTER",
+          "path": [
+            7,
+            8,
+            13,
+            14,
+            9,
+            4,
+            3
+          ]
+        },
+        {
+          "word": "DECLINEZ",
+          "lemma": "DECLINER",
+          "path": [
+            0,
+            1,
+            2,
+            7,
+            6,
+            5,
+            10,
+            15
+          ]
+        },
+        {
+          "word": "IDEE",
+          "lemma": "IDEE",
+          "path": [
+            12,
+            17,
+            18,
+            23
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 139,
+      "pedagogical_words": 36,
+      "common_words": 36,
+      "common_lemmas": 23,
+      "common_longest": 8,
+      "longest": 9,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 1,
+      "vowel_count": 11,
+      "implanted": 4,
+      "target": 4,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "69d9626e1e38dcf45a5b7c2409c2a58f7811efd935408aa3cc4ea9c237c112b0"
+  },
+  {
+    "grid": {
+      "size": 6,
+      "letters": "PZESMEONDZEDSEUAVITTGEALERADDECITROB",
+      "plants": [
+        {
+          "word": "VALIDEZ",
+          "lemma": "VALIDER",
+          "path": [
+            16,
+            22,
+            23,
+            17,
+            11,
+            10,
+            9
+          ]
+        },
+        {
+          "word": "DEBORDE",
+          "lemma": "DEBORDER",
+          "path": [
+            28,
+            29,
+            35,
+            34,
+            33,
+            27,
+            21
+          ]
+        },
+        {
+          "word": "PONDEZ",
+          "lemma": "PONDRE",
+          "path": [
+            0,
+            6,
+            7,
+            8,
+            2,
+            1
+          ]
+        },
+        {
+          "word": "GUETTER",
+          "lemma": "GUETTER",
+          "path": [
+            20,
+            14,
+            13,
+            19,
+            18,
+            24,
+            25
+          ]
+        },
+        {
+          "word": "CERTES",
+          "lemma": "CERTES",
+          "path": [
+            30,
+            24,
+            25,
+            19,
+            13,
+            12
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 136,
+      "pedagogical_words": 38,
+      "common_words": 38,
+      "common_lemmas": 28,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 1,
+      "vowel_count": 15,
+      "implanted": 5,
+      "target": 5,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "7b24fae8df2ecfbb53680c135efb4178ba5ec6cc180246c482ed481681f3b5ca"
+  },
+  {
+    "grid": {
+      "size": 6,
+      "letters": "SEUQNZTIONOCADEBUTRIREYEACVGAAMAUOCU",
+      "plants": [
+        {
+          "word": "QUESTION",
+          "lemma": "QUESTION",
+          "path": [
+            3,
+            2,
+            1,
+            0,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "word": "BEGAYE",
+          "lemma": "BEGAYER",
+          "path": [
+            15,
+            21,
+            27,
+            28,
+            22,
+            23
+          ]
+        },
+        {
+          "word": "COUVRIR",
+          "lemma": "COUVRIR",
+          "path": [
+            34,
+            33,
+            32,
+            26,
+            20,
+            19,
+            18
+          ]
+        },
+        {
+          "word": "CAMARADE",
+          "lemma": "CAMARADE",
+          "path": [
+            25,
+            31,
+            30,
+            24,
+            18,
+            12,
+            13,
+            14
+          ]
+        },
+        {
+          "word": "COUTEAU",
+          "lemma": "COUTEAU",
+          "path": [
+            11,
+            10,
+            16,
+            17,
+            23,
+            29,
+            35
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 99,
+      "pedagogical_words": 26,
+      "common_words": 26,
+      "common_lemmas": 22,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 1,
+      "unused_pedagogical_cells": 2,
+      "vowel_count": 18,
+      "implanted": 5,
+      "target": 5,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "e88d33bd113e7e2370992750a3dd6cd3fa84410ccdd637e88931956a2061e4b5"
+  },
+  {
+    "grid": {
+      "size": 6,
+      "letters": "TSFIULEGLRDEIDAAFIGAISALRTRIHLUNELUE",
+      "plants": [
+        {
+          "word": "FILLEUL",
+          "lemma": "FILLEUL",
+          "path": [
+            16,
+            17,
+            23,
+            29,
+            35,
+            34,
+            33
+          ]
+        },
+        {
+          "word": "GADGETS",
+          "lemma": "GADGET",
+          "path": [
+            18,
+            19,
+            13,
+            7,
+            6,
+            0,
+            1
+          ]
+        },
+        {
+          "word": "HASARD",
+          "lemma": "HASARD",
+          "path": [
+            28,
+            22,
+            21,
+            15,
+            9,
+            10
+          ]
+        },
+        {
+          "word": "FLAIRENT",
+          "lemma": "FLAIRER",
+          "path": [
+            2,
+            8,
+            14,
+            20,
+            26,
+            32,
+            31,
+            25
+          ]
+        },
+        {
+          "word": "LUIRA",
+          "lemma": "LUIRE",
+          "path": [
+            5,
+            4,
+            3,
+            9,
+            15
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 73,
+      "pedagogical_words": 25,
+      "common_words": 25,
+      "common_lemmas": 20,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 0,
+      "unused_pedagogical_cells": 2,
+      "vowel_count": 16,
+      "implanted": 5,
+      "target": 5,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "1fd8353ab3ccb0aaaa5a24363fd121c43baa4953f7824f13c0e9f18f8eb296c6"
+  },
+  {
+    "grid": {
+      "size": 7,
+      "letters": "ZSSTISNCSFUAFOILSIDELGCELIRENSDPMAHUASOEICFOGREBE",
+      "plants": [
+        {
+          "word": "EMPLIRA",
+          "lemma": "EMPLIR",
+          "path": [
+            39,
+            32,
+            31,
+            24,
+            25,
+            26,
+            33
+          ]
+        },
+        {
+          "word": "DECLICS",
+          "lemma": "DECLIC",
+          "path": [
+            30,
+            23,
+            22,
+            15,
+            14,
+            7,
+            8
+          ]
+        },
+        {
+          "word": "DEFAUTS",
+          "lemma": "DEFAUT",
+          "path": [
+            18,
+            19,
+            12,
+            11,
+            10,
+            3,
+            2
+          ]
+        },
+        {
+          "word": "ICEBERGS",
+          "lemma": "ICEBERG",
+          "path": [
+            40,
+            41,
+            48,
+            47,
+            46,
+            45,
+            44,
+            37
+          ]
+        },
+        {
+          "word": "ECHELONS",
+          "lemma": "ECHELON",
+          "path": [
+            48,
+            41,
+            34,
+            27,
+            20,
+            13,
+            6,
+            5
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 159,
+      "pedagogical_words": 38,
+      "common_words": 38,
+      "common_lemmas": 25,
+      "common_longest": 8,
+      "longest": 8,
+      "unused_cells": 2,
+      "unused_pedagogical_cells": 6,
+      "vowel_count": 19,
+      "implanted": 5,
+      "target": 5,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "11ea25918faafa042ed82ca16f5d3700b53dd3528649b694d560ece0f7d113c6"
+  },
+  {
+    "grid": {
+      "size": 7,
+      "letters": "IEZZAISHCESEPKEVISRPISUTNSETFAUSARPSNOTATAESREREC",
+      "plants": [
+        {
+          "word": "CAPTERAS",
+          "lemma": "CAPTER",
+          "path": [
+            48,
+            41,
+            34,
+            27,
+            26,
+            33,
+            32,
+            31
+          ]
+        },
+        {
+          "word": "SECHIEZ",
+          "lemma": "SECHER",
+          "path": [
+            10,
+            9,
+            8,
+            7,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "word": "RATERONS",
+          "lemma": "RATER",
+          "path": [
+            46,
+            39,
+            38,
+            45,
+            44,
+            37,
+            36,
+            35
+          ]
+        },
+        {
+          "word": "SKIPPERS",
+          "lemma": "SKIPPER",
+          "path": [
+            6,
+            13,
+            20,
+            19,
+            12,
+            11,
+            18,
+            17
+          ]
+        },
+        {
+          "word": "FAUTIVES",
+          "lemma": "FAUTIF",
+          "path": [
+            28,
+            29,
+            30,
+            23,
+            16,
+            15,
+            14,
+            21
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 180,
+      "pedagogical_words": 44,
+      "common_words": 44,
+      "common_lemmas": 30,
+      "common_longest": 8,
+      "longest": 11,
+      "unused_cells": 2,
+      "unused_pedagogical_cells": 4,
+      "vowel_count": 20,
+      "implanted": 5,
+      "target": 5,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "4039af9f749a14ea964ea01fc460064eacd1d0543adecb844d2db4e91c7d0e6f"
+  },
+  {
+    "grid": {
+      "size": 7,
+      "letters": "VITNEAFEVREZIEREUVRRDRCOPEEERESROFPINISNAACALEERS",
+      "plants": [
+        {
+          "word": "SOUVENT",
+          "lemma": "SOUVENT",
+          "path": [
+            30,
+            23,
+            16,
+            17,
+            10,
+            3,
+            2
+          ]
+        },
+        {
+          "word": "PROFANEE",
+          "lemma": "PROFANER",
+          "path": [
+            24,
+            31,
+            32,
+            33,
+            40,
+            39,
+            46,
+            45
+          ]
+        },
+        {
+          "word": "CALINER",
+          "lemma": "CALINER",
+          "path": [
+            42,
+            43,
+            44,
+            37,
+            36,
+            29,
+            28
+          ]
+        },
+        {
+          "word": "REVIVREZ",
+          "lemma": "REVIVRE",
+          "path": [
+            14,
+            7,
+            0,
+            1,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        {
+          "word": "DEFAIRE",
+          "lemma": "DEFAIRE",
+          "path": [
+            20,
+            13,
+            6,
+            5,
+            12,
+            19,
+            26
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "total_words": 177,
+      "pedagogical_words": 38,
+      "common_words": 38,
+      "common_lemmas": 26,
+      "common_longest": 9,
+      "longest": 9,
+      "unused_cells": 1,
+      "unused_pedagogical_cells": 5,
+      "vowel_count": 22,
+      "implanted": 5,
+      "target": 5,
+      "lexically_accepted": true,
+      "accepted": true
+    },
+    "wordsSha256": "6afb3e82e78942f7a8fd42e9a872f56bd8cb321143487021f25f25c89160629f"
+  }
+]

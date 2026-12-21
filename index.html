@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#132b29">
+  <meta name="description" content="Labylex, un jeu de vocabulaire : retrouve des mots dans une grille de lettres.">
+  <title>Labylex</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="site-header">
+      <h1>Labylex</h1>
+    </header>
+
+    <section id="home" class="screen home-screen" aria-label="Accueil">
+      <div id="home-board" class="board demo-board" aria-label="Labylex, exemple de chemin"></div>
+      <fieldset class="size-picker">
+        <legend>Taille de la grille</legend>
+        <div class="size-options">
+          <label><input type="radio" name="size" value="4" checked><span>4 × 4</span></label>
+          <label><input type="radio" name="size" value="5"><span>5 × 5</span></label>
+          <label><input type="radio" name="size" value="6"><span>6 × 6</span></label>
+          <label><input type="radio" name="size" value="7"><span>7 × 7</span></label>
+        </div>
+      </fieldset>
+      <button id="start" type="button" class="primary start-button" disabled>Commencer</button>
+      <p id="home-status" class="status" role="status">Chargement des mots…</p>
+    </section>
+
+    <section id="game" class="screen game-screen" hidden aria-label="Partie">
+      <div class="scoreboard" aria-label="Score de la partie">
+        <div class="score-stat">
+          <span class="stat-label">Mots trouvés</span>
+          <strong id="word-count">0</strong>
+        </div>
+        <div class="score-stat score-main">
+          <span class="stat-label">Score</span>
+          <strong id="score">0</strong>
+        </div>
+      </div>
+      <div id="game-board" class="board playing-board" aria-label="Grille de lettres"></div>
+      <form id="word-form" class="word-form" autocomplete="off">
+        <label class="sr-only" for="word-input">Mot à proposer</label>
+        <input id="word-input" type="text" inputmode="none" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" placeholder="Saisis un mot" enterkeyhint="done">
+        <button id="submit" class="primary" type="submit">Valider</button>
+      </form>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div id="keyboard" class="keyboard" aria-label="Clavier virtuel"></div>
+      <button id="finish" type="button" class="quiet end-button">Terminer</button>
+    </section>
+
+    <section id="result" class="screen result-screen" hidden aria-label="Résultat">
+      <div class="scoreboard result-scoreboard">
+        <div class="score-stat">
+          <span class="stat-label">Mots trouvés</span>
+          <strong id="final-count">0</strong>
+        </div>
+        <div class="score-stat score-main">
+          <span class="stat-label">Score final</span>
+          <strong id="final-score">0</strong>
+        </div>
+      </div>
+      <div id="result-board" class="board playing-board" aria-label="Grille de la partie"></div>
+      <section class="correction">
+        <h2>Quelques mots présents dans la grille</h2>
+        <div id="correction-list" class="correction-list" aria-label="Mots implantés"></div>
+      </section>
+      <div class="result-actions">
+        <button id="copy-result" type="button" class="secondary">Copier le résultat</button>
+        <button id="new-game" type="button" class="primary">Nouvelle partie</button>
+      </div>
+      <p id="copy-status" class="status" role="status"></p>
+    </section>
+
+    <footer>
+      <button type="button" id="about" class="text-button">À propos</button>
+      <small>© Pierre Lemétayer – 2026</small>
+    </footer>
+  </main>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <h2 id="about-title">À propos de Labylex</h2>
+    <p>Retrouve des mots de quatre lettres ou plus dans la grille.</p>
+    <ul class="rules">
+      <li>Les lettres doivent se suivre horizontalement ou verticalement, dans l’ordre du mot.</li>
+      <li>Une case ne peut être utilisée qu’une fois dans un même mot.</li>
+      <li>Une lettre vaut un point. Chaque mot différent rapporte des points une seule fois.</li>
+      <li>Il n’y a pas de limite de temps. Termine la partie quand tu le souhaites.</li>
+    </ul>
+    <p>À la fin, touche ou clique sur un mot de la correction pour voir son chemin. Les mots que tu as trouvés sont affichés en vert.</p>
+    <p class="source-note">Corpus : Natures enrichi à partir de <a href="https://www.lexique.org/" target="_blank" rel="noopener noreferrer">Lexique 4</a> (Boris New et al., <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>). Lexique 4 est utilisé pour reconnaître les réponses ; la correction montre seulement les mots implantés.</p>
+    <form method="dialog" class="dialog-actions"><button class="primary">Fermer</button></form>
+  </dialog>
+  <dialog id="finish-dialog" aria-labelledby="finish-title">
+    <h2 id="finish-title">Terminer la partie ?</h2>
+    <p>Tu ne pourras plus proposer de mots dans cette grille.</p>
+    <div class="dialog-actions">
+      <button type="button" id="continue-game" class="secondary">Continuer</button>
+      <button type="button" id="confirm-finish" class="primary">Terminer</button>
+    </div>
+  </dialog>
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <h2 id="copy-title">Résultat à copier</h2>
+    <textarea id="copy-text" readonly rows="5"></textarea>
+    <form method="dialog" class="dialog-actions"><button class="primary">Fermer</button></form>
+  </dialog>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
