@@ -1,0 +1,118 @@
+{
+  "sources": {
+    "lexique_tsv_sha256": "fe333b4f9e1797f23922d5863cde28635ee13685813af0f9b4b4b9f7d4610a5a",
+    "lexique_json_sha256": "3f7ba28fd06c1ea971a203a0582be1e2592bbbbb920d68bdc0654ddd154e9fb3",
+    "natures_sha256": "23ee69bb2b147b94233caf366bdea52a8cba6809b2fae50840b30e669aea6932"
+  },
+  "source_rows": 189863,
+  "natures_entries": 5765,
+  "valid_words": 154419,
+  "initial_natures": 5562,
+  "pedagogical": 32049,
+  "added": 26487,
+  "anchors": 5439,
+  "new_ambiguous": 3047,
+  "eligible_common_forms": 9277,
+  "seed_class_mismatches": [
+    [
+      "mais",
+      "nom"
+    ],
+    [
+      "mien",
+      "adjectif"
+    ],
+    [
+      "mienne",
+      "adjectif"
+    ],
+    [
+      "miennes",
+      "adjectif"
+    ],
+    [
+      "nôtres",
+      "adjectif"
+    ],
+    [
+      "tard",
+      "nom"
+    ],
+    [
+      "tel",
+      "adjectif"
+    ]
+  ],
+  "inflected_seed_exceptions": [
+    [
+      "mauvaise",
+      "mauvais",
+      "ADJ"
+    ],
+    [
+      "ouverte",
+      "ouvert",
+      "ADJ"
+    ]
+  ],
+  "direct_no_matched_analysis": [
+    "CRAC"
+  ],
+  "new_by_pos_overlapping": {
+    "VER": 21336,
+    "NOM": 3984,
+    "ADJ": 1237,
+    "AUX": 65
+  },
+  "implant_pool": 1218,
+  "implant_pool_direct": 764,
+  "implant_pool_added": 454,
+  "pool_by_length": {
+    "8": 256,
+    "7": 356,
+    "6": 337,
+    "5": 269
+  },
+  "frequency_comparison": {
+    "1": 4306,
+    "2": 3074,
+    "5": 1876,
+    "10": 1218,
+    "20": 737
+  },
+  "excluded_ambiguous_at_threshold": 151,
+  "weights": {
+    "A": 5032351.568999367,
+    "S": 6324865.443998992,
+    "B": 192192.34699999503,
+    "C": 846818.9780001079,
+    "D": 1100791.1040000275,
+    "I": 4876959.991999717,
+    "E": 7840217.196997023,
+    "L": 1328871.5560002502,
+    "N": 3828171.0800001835,
+    "T": 3901643.466000162,
+    "M": 862747.1060000684,
+    "R": 4549445.292999921,
+    "Z": 926667.6450000037,
+    "O": 2858467.945000428,
+    "U": 2494225.766000242,
+    "J": 54609.365999999754,
+    "Q": 91439.59000000033,
+    "G": 282605.8069999917,
+    "Y": 243705.53699999806,
+    "X": 58012.3049999999,
+    "P": 1277965.4580001007,
+    "H": 259206.62399999166,
+    "K": 2768.2050000000077,
+    "F": 967210.1500000249,
+    "V": 1246444.8770000173,
+    "W": 644.3829999999991
+  },
+  "natures_missing_playable": [],
+  "pedagogical_after_ambiguity_filter": 29002,
+  "added_after_ambiguity_filter": 23440,
+  "natures_git_blob": "e66b99f30cadf8db04b313a479d60678188702df",
+  "pool_distinct_lemmas": 843,
+  "common_distinct_lemmas": 1665
+}
