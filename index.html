@@ -8,7 +8,7 @@
   <title>Labylex</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261221b">
+  <link rel="stylesheet" href="styles.css?v=20261226-daily">
 </head>
 <body>
   <main class="shell">
@@ -18,7 +18,11 @@
 
     <section id="home" class="screen home-screen" aria-label="Accueil">
       <div id="home-board" class="board demo-board" aria-label="Labylex, exemple de chemin"></div>
-      <fieldset class="size-picker">
+      <div class="mode-picker" aria-label="Mode de jeu">
+        <button id="mode-free" type="button" aria-pressed="true">Jeu libre</button>
+        <button id="mode-daily" type="button" aria-pressed="false">Défi du jour</button>
+      </div>
+      <fieldset id="size-picker" class="size-picker">
         <legend>Taille de la grille</legend>
         <div class="size-options">
           <label><input type="radio" name="size" value="4" checked><span>4 × 4</span></label>
@@ -27,12 +31,13 @@
           <label><input type="radio" name="size" value="7"><span>7 × 7</span></label>
         </div>
       </fieldset>
+      <p id="daily-info" class="daily-info" hidden></p>
       <button id="start" type="button" class="primary start-button" disabled>Commencer</button>
       <p id="home-status" class="status" role="status">Chargement des mots…</p>
     </section>
 
     <section id="game" class="screen game-screen" hidden aria-label="Partie">
-      <div class="scoreboard" aria-label="Score de la partie">
+      <div id="game-scoreboard" class="scoreboard" aria-label="Score de la partie">
         <div class="score-stat">
           <span class="stat-label">Mots trouvés</span>
           <strong id="word-count">0</strong>
@@ -41,6 +46,7 @@
           <span class="stat-label">Score</span>
           <strong id="score">0</strong>
         </div>
+        <div id="timer-stat" class="score-stat" hidden><span class="stat-label">Temps restant</span><strong id="timer" role="timer">10:00</strong></div>
       </div>
       <div id="game-board" class="board playing-board" aria-label="Grille de lettres"></div>
       <form id="word-form" class="word-form" autocomplete="off">
@@ -54,6 +60,7 @@
     </section>
 
     <section id="result" class="screen result-screen" hidden aria-label="Résultat">
+      <p id="result-date" class="daily-info" hidden></p>
       <div class="scoreboard result-scoreboard">
         <div class="score-stat">
           <span class="stat-label">Mots trouvés</span>
@@ -77,7 +84,7 @@
     </section>
 
     <footer>
-      <button type="button" id="about" class="text-button">À propos</button>
+      <div class="footer-actions"><button type="button" id="about" class="text-button">À propos</button><button type="button" id="stats" class="text-button">Statistiques</button></div>
       <small>© Pierre Lemétayer – 2026</small>
     </footer>
   </main>
@@ -89,7 +96,7 @@
       <li>Les lettres doivent se suivre horizontalement ou verticalement, dans l’ordre du mot.</li>
       <li>Une case ne peut être utilisée qu’une fois dans un même mot.</li>
       <li>Une lettre vaut un point. Chaque mot différent rapporte des points une seule fois.</li>
-      <li>Il n’y a pas de limite de temps. Termine la partie quand tu le souhaites.</li>
+      <li>En jeu libre, il n’y a pas de limite de temps. En défi du jour, tu disposes de dix minutes, sans pause, pour trouver le plus de mots possible. Le défi est renouvelé à minuit (heure de Paris).</li>
     </ul>
     <form method="dialog" class="dialog-actions"><button class="primary">Fermer</button></form>
   </dialog>
@@ -103,17 +110,19 @@
   </dialog>
   <dialog id="leave-dialog" aria-labelledby="leave-title">
     <h2 id="leave-title">Revenir à l’accueil ?</h2>
-    <p>La partie en cours sera abandonnée.</p>
+    <p id="leave-note">La partie en cours sera abandonnée.</p>
     <div class="dialog-actions">
       <button type="button" id="cancel-leave" class="secondary">Continuer la partie</button>
       <button type="button" id="confirm-leave" class="primary">Revenir à l’accueil</button>
     </div>
   </dialog>
+  <dialog id="stats-dialog" aria-labelledby="stats-title"><h2 id="stats-title">Statistiques</h2><div id="stats-body"></div><form method="dialog" class="dialog-actions"><button class="primary">Fermer</button></form></dialog>
   <dialog id="copy-dialog" aria-labelledby="copy-title">
     <h2 id="copy-title">Résultat à copier</h2>
     <textarea id="copy-text" readonly rows="5"></textarea>
     <form method="dialog" class="dialog-actions"><button class="primary">Fermer</button></form>
   </dialog>
-  <script type="module" src="js/app.js?v=20261221b"></script>
+  <script type="module" src="js/app.js?v=20261226-daily"></script>
 </body>
 </html>
+

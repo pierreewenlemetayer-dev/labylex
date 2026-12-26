@@ -136,8 +136,44 @@ try{
     if(n===7)await phone.screenshot({path:"/tmp/labylex-screens/result-mobile.png",fullPage:true});
     await phone.locator("#new-game").click();
   }
+  // Daily challenge: same date across independent browsers and time zones.
+  const instant=new Date("2026-12-26T12:00:00Z");
+  const paris=await browser.newContext({timezoneId:"Europe/Paris",permissions:["clipboard-read","clipboard-write"]});
+  const west=await browser.newContext({timezoneId:"America/Los_Angeles"});
+  const one=await paris.newPage(),two=await west.newPage();
+  monitor(one);monitor(two);
+  async function dailyStart(p){
+    await p.locator("#mode-daily").click();
+    await p.locator("#start").click();
+    await p.locator("#game:not([hidden])").waitFor({timeout:30000});
+    return (await p.locator("#game-board .letter").allTextContents()).join("");
+  }
+  await one.clock.install({time:instant});await two.clock.install({time:instant});
+  await ready(one);await ready(two);
+  const a=await dailyStart(one),b=await dailyStart(two);
+  assert.equal(a,b);assert(await one.locator("#timer-stat").isVisible());
+  const dailyWord=[...solve(a,Math.sqrt(a.length),corpus).found.keys()][0];
+  await found(one,dailyWord,dailyWord.length,1);
+  const deadline=await one.evaluate(()=>JSON.parse(localStorage.getItem("labylex-daily-v1:2026-12-26")).deadline);
+  await one.clock.fastForward(120000);
+  await one.reload();await one.locator("#start:not([disabled])").waitFor({timeout:20000});
+  assert.equal(await dailyStart(one),a);
+  assert.equal(await one.locator("#score").innerText(),String(dailyWord.length));
+  assert.equal(await one.evaluate(()=>JSON.parse(localStorage.getItem("labylex-daily-v1:2026-12-26")).deadline),deadline);
+  await one.clock.fastForward(600001);
+  await one.locator("#result:not([hidden])").waitFor({timeout:20000});
+  assert.equal(await one.locator("#final-score").innerText(),String(dailyWord.length));
+  await one.locator("#copy-result").click();
+  await one.getByText("Résultat copié.",{exact:true}).waitFor();
+  assert((await one.evaluate(()=>navigator.clipboard.readText())).includes("Défi du 26/12/2026"));
+  await one.locator("#new-game").click();
+  assert.equal(await one.locator("#start").innerText(),"Voir le résultat");
+  await one.locator("#start").click();await one.locator("#result:not([hidden])").waitFor();
+  assert.equal(await one.locator("#final-score").innerText(),String(dailyWord.length));
+  await paris.close();await west.close();
   assert.deepEqual(errors,[]);
   console.log("Desktop and mobile flows verified. Responsive dimensions:",JSON.stringify(dimensions));
   await mobile.close();
 }catch(error){console.error(errors);throw error;}
 finally{await browser.close();server.close();}
+

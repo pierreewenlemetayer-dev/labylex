@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "sources": {
+    "lexique_tsv_sha256": "fe333b4f9e1797f23922d5863cde28635ee13685813af0f9b4b4b9f7d4610a5a",
+    "lexique_json_sha256": "3f7ba28fd06c1ea971a203a0582be1e2592bbbbb920d68bdc0654ddd154e9fb3",
+    "natures_sha256": "23ee69bb2b147b94233caf366bdea52a8cba6809b2fae50840b30e669aea6932"
+  },
+  "words": 154419,
+  "qualityWords": 28985,
+  "shards": [
+    {
+      "file": "words-00.txt",
+      "sha256": "d873d72ee4f0c6ca0035cda0fe8e53e312c308ccefa3fed716ca76066e54e62d",
+      "rows": 13031,
+      "bytes": 159998
+    },
+    {
+      "file": "words-01.txt",
+      "sha256": "efdf47aa8d8682835d4a53648273522d6b348e1c872809a39ba63e946fed5be8",
+      "rows": 14602,
+      "bytes": 159999
+    },
+    {
+      "file": "words-02.txt",
+      "sha256": "2dbfde36ff7ac24308a4d1e7d7e222af88c3debe23ecc2a96d9d53e4925db4be",
+      "rows": 12690,
+      "bytes": 159993
+    },
+    {
+      "file": "words-03.txt",
+      "sha256": "15a70fecf4e23b2b427fb0476fc842ad7c8381ec74930d5ad4958ff9dfc5b861",
+      "rows": 12520,
+      "bytes": 159986
+    },
+    {
+      "file": "words-04.txt",
+      "sha256": "5182bf5353b7cb0c298bfcd35ef03429619b1d0511afa2849e7609abd6ae0054",
+      "rows": 13198,
+      "bytes": 159998
+    },
+    {
+      "file": "words-05.txt",
+      "sha256": "2df52b3a6485665861c043cd39f9b08efdffc9fd7eb231a671181fe6926b2234",
+      "rows": 13667,
+      "bytes": 159992
+    },
+    {
+      "file": "words-06.txt",
+      "sha256": "72b94118e269453bf71a5e443d3c247bd266b22243e136e7f9de0141f5c7ee69",
+      "rows": 13940,
+      "bytes": 159994
+    },
+    {
+      "file": "words-07.txt",
+      "sha256": "fa61ccda6df9217ad13f820edc84ba12bcac9c4bbe15b03160ddd0ec48d07fb7",
+      "rows": 14286,
+      "bytes": 159997
+    },
+    {
+      "file": "words-08.txt",
+      "sha256": "97819adb0456dd2a148e3fed9637c23ddd5d6735f1e79015a1ab16be207b5619",
+      "rows": 12837,
+      "bytes": 159986
+    },
+    {
+      "file": "words-09.txt",
+      "sha256": "6d34b6d036fe28e0828372360a12e3a3017fb1fe6e6b1527227c8971fa1dd1ca",
+      "rows": 13017,
+      "bytes": 159998
+    },
+    {
+      "file": "words-10.txt",
+      "sha256": "d7739c9f9d4697157184dcce4a0fc365a162d3403e2be4af8d9bc780f055899d",
+      "rows": 13726,
+      "bytes": 159974
+    },
+    {
+      "file": "words-11.txt",
+      "sha256": "db7d4ead1158032d201b7382d15696c3bb8b505d03299f56b4bd6bae198952d8",
+      "rows": 6905,
+      "bytes": 75373
+    }
+  ],
+  "weights": {
+    "A": 5032351.568999367,
+    "S": 6324865.443998992,
+    "B": 192192.34699999503,
+    "C": 846818.9780001079,
+    "D": 1100791.1040000275,
+    "I": 4876959.991999717,
+    "E": 7840217.196997023,
+    "L": 1328871.5560002502,
+    "N": 3828171.0800001835,
+    "T": 3901643.466000162,
+    "M": 862747.1060000684,
+    "R": 4549445.292999921,
+    "Z": 926667.6450000037,
+    "O": 2858467.945000428,
+    "U": 2494225.766000242,
+    "J": 54609.365999999754,
+    "Q": 91439.59000000033,
+    "G": 282605.8069999917,
+    "Y": 243705.53699999806,
+    "X": 58012.3049999999,
+    "P": 1277965.4580001007,
+    "H": 259206.62399999166,
+    "K": 2768.2050000000077,
+    "F": 967210.1500000249,
+    "V": 1246444.8770000173,
+    "W": 644.3829999999991
+  },
+  "targets": {
+    "4": 3,
+    "5": 4,
+    "6": 5,
+    "7": 5
+  },
+  "minLemmas": {
+    "4": 10,
+    "5": 16,
+    "6": 20,
+    "7": 24
+  },
+  "minLongWord": 7,
+  "maxUnusedFraction": 0.25,
+  "longPool": {
+    "file": "../implant-pool.json",
+    "count": 10770,
+    "sha256": "37c4d04c91e519371f7bd7382f434b662e5c09256e3e27da8fdb80b27a8d526d"
+  },
+  "shortPool": {
+    "file": "../implant-pool-four.json",
+    "count": 444,
+    "sha256": "470d762b261da851473620b35bdf73b76ab373e25e1ea35a919161d40340e897"
+  }
+}

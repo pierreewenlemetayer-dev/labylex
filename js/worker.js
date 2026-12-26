@@ -1,6 +1,9 @@
 import {makeCorpus,generatePlayable,GameSession} from "./engine.js";
-let corpusPromise=null,session=null;
+import * as dailyEngine from "../daily/v1/engine.js";
+import {random} from "../daily/v1/daily.js";
+let corpusPromise=null,dailyCorpusPromise=null,session=null;
 const manifestURL=new URL("../data/runtime/manifest.json",import.meta.url);
+const dailyManifestURL=new URL("../daily/v1/data/runtime/manifest.json",import.meta.url);
 async function checkedFile(url,hash){
   const res=await fetch(url);
   if(!res.ok)throw Error("Corpus indisponible");
@@ -12,7 +15,7 @@ async function checkedFile(url,hash){
   }
   return new TextDecoder().decode(buf);
 }
-async function load(){
+async function load(manifestURL,buildCorpus){
   const response=await fetch(manifestURL);
   if(!response.ok)throw Error("Corpus indisponible");
   const m=await response.json();
@@ -27,20 +30,31 @@ async function load(){
   const [long,short]=await Promise.all([m.longPool,m.shortPool].map(s=>checkedFile(new URL(s.file,manifestURL),s.sha256).then(JSON.parse)));
   if(words.length!==m.words||quality.size!==m.qualityWords||long.length!==m.longPool.count||short.length!==m.shortPool.count)
     throw Error("Corpus incomplet");
-  return makeCorpus(words,quality,long,short,m.weights);
+  return buildCorpus(words,quality,long,short,m.weights);
 }
 self.onmessage=async e=>{
-  const {type,id,size,word}=e.data;
+  const {type,id,size,word,date,restore=[]}=e.data;
   try{
     if(type==="init"){
-      if(!corpusPromise)corpusPromise=load();
+      if(!corpusPromise)corpusPromise=load(manifestURL,makeCorpus);
       await corpusPromise;self.postMessage({type:"ready",id});
     }else if(type==="generate"){
-      if(!corpusPromise)corpusPromise=load();
-      const corpus=await corpusPromise;
-      const {grid,solution}=generatePlayable(size,corpus);
-      session=new GameSession(grid,solution);
-      self.postMessage({type:"grid",id,size,letters:grid.letters,implanted:grid.plants.length});
+      if(!corpusPromise)corpusPromise=load(manifestURL,makeCorpus);
+      let grid,solution;
+      if(date){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error("Date invalide");
+        if(!dailyCorpusPromise)dailyCorpusPromise=load(dailyManifestURL,dailyEngine.makeCorpus).catch(e=>{dailyCorpusPromise=null;throw e;});
+        const corpus=await dailyCorpusPromise,rng=random("Labylex-v1:"+date);
+        const dailySize=4+Math.floor(rng()*4);
+        ({grid,solution}=dailyEngine.generatePlayable(dailySize,corpus,rng,2000));
+        session=new dailyEngine.GameSession(grid,solution);
+      }else{
+        ({grid,solution}=generatePlayable(size,await corpusPromise));
+        session=new GameSession(grid,solution);
+      }
+      if(!Array.isArray(restore))throw Error("Sauvegarde invalide");
+      for(const saved of restore)if(session.submit(saved).status!=="accepted")throw Error("Sauvegarde invalide");
+      self.postMessage({type:"grid",id,size:grid.size,letters:grid.letters,implanted:grid.plants.length,count:session.found.size,score:session.score});
     }else if(type==="submit"){
       if(!session)throw Error("Partie non démarrée");
       self.postMessage({type:"submission",id,...session.submit(String(word))});
@@ -50,3 +64,4 @@ self.onmessage=async e=>{
     }
   }catch(error){if(type==="init")corpusPromise=null;self.postMessage({type:"error",id,message:String(error?.message||"Erreur")});}
 };
+

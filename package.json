@@ -2,5 +2,6 @@
   "name": "labylex",
   "private": true,
   "type": "module",
-  "scripts": {"test": "node --test tests/engine.test.js"}
+  "scripts": {"test": "node --test tests/engine.test.js tests/daily.test.js"}
 }
+
